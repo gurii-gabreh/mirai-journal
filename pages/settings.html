@@ -64,7 +64,7 @@
             <h2><i class="ti ti-route"></i>新しいジャーナルの記録の仕方</h2>
           </div>
 
-          <p style="font-size:12px;color:var(--text-muted);margin:0 0 .75rem;">記録経路は2通りあります(①音声面談・②日報、2026-10-19に②を追加)。どちらも最終的にはClaude Codeが記録します。</p>
+          <p style="font-size:12px;color:var(--text-muted);margin:0 0 .75rem;">記録経路は3通りあります(①Gemini音声面談・②日報・③ChatGPT面談/手入力、2026-12-09に③を追加)。どれも最終的にはClaude Codeが記録します。③は「ジャーナル専用ルーム」に貼ると、その場で記録されます。</p>
 
           <div class="flow-step">
             <div class="flow-num">1a</div>
@@ -91,6 +91,14 @@
           </div>
 
           <div class="flow-step">
+            <div class="flow-num">2b</div>
+            <div class="flow-body">
+              <div class="flow-title">③ChatGPTで面談する、または手入力する(2026-12-09追加)</div>
+              <div class="flow-desc">ChatGPTで面談する場合は、ProjectにGitHubの docs/chatgpt-project-journal.md の指示文を設定して面談し、最後に「記録用まとめを出して」と送ります。手入力の場合は docs/manual-entry-template.md のひな形(日付・本文・習慣の○×・関連する目標)を埋めます。どちらも出てきた【ジャーナル記録】〜【ここまで】を、Claude Codeの「ジャーナル専用ルーム」に貼ると、その場で記録されます。</div>
+            </div>
+          </div>
+
+          <div class="flow-step">
             <div class="flow-num">3</div>
             <div class="flow-body">
               <div class="flow-title">Claude Codeへ分析を依頼する(①の場合)</div>
@@ -110,7 +118,7 @@
             <div class="flow-num">5</div>
             <div class="flow-body">
               <div class="flow-title">Claudeがこのリポジトリへ直接記録する</div>
-              <div class="flow-desc">問題なければ、Claudeがdata/journals.json・data/profile.jsonへ直接commit・pushします。同じ日に①②両方あれば同一エントリに統合します。このサイトは次回表示時にその内容を反映します。</div>
+              <div class="flow-desc">問題なければ、Claudeがdata/journals.json・data/profile.jsonへ直接commit・pushします。同じ日に複数の経路があれば同一エントリに統合し、記録元(Gemini/ChatGPT/手入力)も残します。このサイトは次回表示時にその内容を反映します。</div>
             </div>
           </div>
         </div>

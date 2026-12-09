@@ -138,9 +138,9 @@
         const a = j.analysis || null;
         return `
         <div class="journal-entry" id="entry-${esc(j.id)}">
-          <div class="journal-entry-date">${new Date(j.date).toLocaleString('ja-JP')}</div>
-          ${j.rawTranscript ? `<div class="journal-entry-label">🎙️ 面談トランスクリプト</div><div class="journal-entry-text">${esc(j.rawTranscript)}</div>` : ''}
-          ${j.dailyReport ? `<div class="journal-entry-label">🗒️ 日報</div><div class="journal-entry-text">${esc(j.dailyReport)}</div>` : ''}
+          <div class="journal-entry-date">${new Date(j.date).toLocaleString('ja-JP')}${j.source ? ` <span style="font-size:11px;color:var(--text-muted);">記録元: ${esc(({gemini:'Gemini', chatgpt:'ChatGPT', manual:'手入力'})[j.source] || j.source)}</span>` : ''}</div>
+          ${j.rawTranscript ? `<div class="journal-entry-label">🎙️ 面談の記録</div><div class="journal-entry-text">${esc(j.rawTranscript)}</div>` : ''}
+          ${j.dailyReport ? `<div class="journal-entry-label">🗒️ 日報・手入力</div><div class="journal-entry-text">${esc(j.dailyReport)}</div>` : ''}
           ${(j.habits || []).length ? `<div class="journal-entry-habits">${j.habits.map(h => `<span class="habit-badge ${h.done ? 'habit-done' : 'habit-missed'}">${h.done ? '○' : '✗'} ${esc(h.name)}</span>`).join('')}</div>` : ''}
           ${a && a.summary ? `<div class="journal-entry-summary">📝 ${esc(a.summary)}</div>` : ''}
           ${a && (a.tags || []).length ? `<div class="journal-entry-tags">${a.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}

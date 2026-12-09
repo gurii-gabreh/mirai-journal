@@ -23,6 +23,13 @@ AIと音声で面談しながら1日を振り返り、目標への進捗・強�
 **②日報(テキスト、手書き問わず)**
 1. その日の日報をClaude Codeのチャットへ直接貼り付けて記録を依頼する(claude-voice-bridgeは経由しない)
 
+**③ChatGPTでの面談、または手入力(2026-12-09追加、progress-tracker-dashboardのMJ-004)**
+1. ChatGPTで面談する場合: ChatGPTのProjectに`docs/chatgpt-project-journal.md`の指示文を設定して面談し、最後に「記録用まとめを出して」と送る
+2. 手入力の場合: `docs/manual-entry-template.md`のひな形(日付・本文・習慣の○×・関連する目標の4項目)を埋める
+3. 出てきた【ジャーナル記録】〜【ここまで】を、Claude Codeの「ジャーナル専用ルーム」(このリポジトリのルーム)に貼る。貼った時点で、その場で記録・分析・push まで行う
+
+各エントリの`source`に記録元(`gemini`/`chatgpt`/`manual`)を残す。
+
 いずれの経路でも、以降は共通:
 1. Claudeが`codex exec`で分析をCodexへ委任し、結果をレビューする
 2. Claudeが`data/journals.json`・`data/profile.json`へ直接commit・pushする(同じ日に①②両方あれば同一エントリに統合)
