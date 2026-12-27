@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>明日やること — Mirai Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .task-form { display: grid; grid-template-columns: 150px 1fr 120px auto; gap: 10px; align-items: end; }
+    .task-form .form-group { margin-bottom: 0; }
+    .task-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-secondary { background: var(--bg-base); border: 1px solid var(--border-strong); color: var(--text-primary); padding: 9px 14px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; font-family: var(--font-main); }
+    button.btn-primary { border: none; cursor: pointer; font-family: var(--font-main); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .task-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .task-table th, .task-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .task-table th { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .task-table tr.done .task-title span { text-decoration: line-through; color: var(--text-muted); }
+    .done-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .done-label input { width: 18px; height: 18px; }
+    .cal { font-size: 11px; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+    .cal-ok { background: var(--accent-green-light); color: var(--accent-green); }
+    .cal-none { background: #f3f4f6; color: #6b7280; }
+    .cal-pending { background: var(--accent-amber-light); color: var(--accent-amber); }
+    .setup summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); }
+    @media (max-width: 640px) {
+      .task-form { grid-template-columns: 1fr 1fr; }
+      .task-form .fg-title { grid-column: 1 / -1; order: -1; }
+      .task-form .fg-btn { grid-column: 1 / -1; }
+      .task-form .fg-btn button { width: 100%; }
+      .task-table thead { display: none; }
+      .task-table, .task-table tbody, .task-table tr, .task-table td { display: block; width: 100%; }
+      .task-table tr { padding: 10px 0; border-bottom: 1px solid var(--border); }
+      .task-table td { border: none; padding: 3px 0; }
+      .task-table td::before { content: attr(data-label) "："; color: var(--text-muted); font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon"><i class="ti ti-compass"></i></span>
+          <span class="logo-text">Mirai<br><em>Journal</em></span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">メイン</div>
+        <a href="../index.html" class="nav-item"><i class="ti ti-layout-dashboard"></i><span>ダッシュボード</span></a>
+        <a href="journal.html" class="nav-item"><i class="ti ti-pencil"></i><span>ジャーナル履歴</span></a>
+        <a href="goals.html" class="nav-item"><i class="ti ti-target"></i><span>目標一覧</span></a>
+        <a href="analysis.html" class="nav-item"><i class="ti ti-chart-radar"></i><span>自己分析</span></a>
+        <a href="trends.html" class="nav-item"><i class="ti ti-world-search"></i><span>トレンド記録</span></a>
+        <a href="career.html" class="nav-item"><i class="ti ti-rocket"></i><span>キャリア候補</span></a>
+        <a href="weekly.html" class="nav-item"><i class="ti ti-calendar-stats"></i><span>週次レポート</span></a>
+        <a href="tasks.html" class="nav-item active"><i class="ti ti-checklist"></i><span>明日やること</span></a>
+        <div class="nav-section-label">このアプリ</div>
+        <a href="settings.html" class="nav-item"><i class="ti ti-info-circle"></i><span>このアプリについて</span></a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <button class="menu-toggle" id="menuToggle"><i class="ti ti-menu-2"></i></button>
+        <div class="header-title"><h1>明日やること</h1></div>
+      </header>
+
+      <div class="content-body">
+        <div id="msg"></div>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-header"><h2><i class="ti ti-plus"></i>やることを追加</h2></div>
+          <form id="taskForm" class="task-form" autocomplete="off">
+            <div class="form-group"><label class="form-label" for="fDate">日付</label><input class="form-input" type="date" id="fDate" required /></div>
+            <div class="form-group fg-title"><label class="form-label" for="fTitle">やること</label><input class="form-input" type="text" id="fTitle" required maxlength="100" placeholder="例: 資格の勉強" /></div>
+            <div class="form-group"><label class="form-label" for="fTime">時間(必須)</label><input class="form-input" type="time" id="fTime" required /></div>
+            <div class="form-group fg-btn"><button type="submit" class="btn-primary" id="addBtn">保存</button></div>
+          </form>
+          <p class="form-hint">保存すると、Googleカレンダーにも1時間の予定として登録されます。</p>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-header">
+            <h2><i class="ti ti-list-check"></i>一覧</h2>
+          </div>
+          <div class="task-actions" style="margin:0 0 10px;">
+            <button type="button" class="btn-secondary" id="syncBtn"><i class="ti ti-calendar-up"></i> カレンダーに更新</button>
+            <button type="button" class="btn-secondary" id="reloadBtn"><i class="ti ti-refresh"></i> 読み込み直す</button>
+          </div>
+          <p class="form-hint" style="margin-bottom:8px;">「カレンダーに更新」は、ジャーナル専用ルームから追加・完了した分をカレンダーに反映します。</p>
+          <table class="task-table">
+            <thead><tr><th>日付</th><th>やること</th><th>時間</th><th>状態</th><th>カレンダー</th></tr></thead>
+            <tbody id="taskRows"><tr><td colspan="5">読み込み中…</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <details class="setup" id="setup">
+            <summary><i class="ti ti-key"></i> 接続の設定(この端末に記憶します)</summary>
+            <div style="margin-top:12px;max-width:600px;">
+              <div class="form-group"><label class="form-label" for="sUrl">GASのURL(/exec で終わるもの)</label><input class="form-input" type="url" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" /></div>
+              <div class="form-group"><label class="form-label" for="sPass">合言葉</label><input class="form-input" type="password" id="sPass" /></div>
+              <div class="task-actions"><button type="button" class="btn-primary" id="saveSetup">この端末に記憶</button><button type="button" class="btn-secondary" id="clearSetup">記憶を消す</button></div>
+              <p class="form-hint">合言葉はこの端末のブラウザにだけ保存され、GitHubには保存されません。</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="../js/tasks.js"></script>
+</body>
+</html>

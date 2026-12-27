@@ -1,0 +1,171 @@
+// tasks.js — 「明日やること」ページ(MJ-005、2026-12-27)
+//
+// 読み込み: GASのURLが設定済みならGAS(doGet)から一覧と版(sha)を取得。未設定ならGitHubのJSONを読むだけ(保存不可)。
+// 保存: GAS(doPost)へ送り、GASがGitHubのJSONとGoogleカレンダーを更新する。
+//   本文はContent-Typeを付けずに送る(text/plainになり、ブラウザの事前確認(preflight)が起きない)。
+// 合言葉・GASのURLはこの端末のlocalStorageにだけ保存する(ユーザー了承「合言葉は端末記憶でOK」)。
+
+const Tasks = {
+  RAW_URL: "https://raw.githubusercontent.com/gurii-gabreh/mirai-journal/main/data/tomorrow-tasks.json",
+  KEY_URL: "miraiJournal.gasUrl",
+  KEY_PASS: "miraiJournal.passphrase",
+  sha: null,
+  tasks: [],
+  busy: false,
+};
+
+function store(k, v) {
+  try {
+    if (v === undefined) return localStorage.getItem(k) || "";
+    if (v === null) localStorage.removeItem(k);
+    else localStorage.setItem(k, v);
+  } catch (e) { return ""; }
+  return "";
+}
+const gasUrl = () => store(Tasks.KEY_URL);
+const passphrase = () => store(Tasks.KEY_PASS);
+
+function escHtml(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function showMsg(text, type) {
+  const el = document.getElementById("msg");
+  el.innerHTML = text ? `<div class="alert alert-${type || "info"}">${escHtml(text)}</div>` : "";
+}
+
+// 日本時間の「明日」(YYYY-MM-DD)
+function tomorrowJst() {
+  const d = new Date(Date.now() + 9 * 3600 * 1000 + 24 * 3600 * 1000);
+  return d.toISOString().slice(0, 10);
+}
+
+function formatDay(ymd) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const w = "日月火水木金土"[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${m}/${d}(${w})`;
+}
+
+function calBadge(t) {
+  if (!t.calendarEventId) return `<span class="cal cal-none">未登録</span>`;
+  if ((t.status === "完了") !== !!t.calendarDoneMarked) return `<span class="cal cal-pending">要更新</span>`;
+  return `<span class="cal cal-ok">${t.status === "完了" ? "✅反映済み" : "登録済み"}</span>`;
+}
+
+function render() {
+  const rows = document.getElementById("taskRows");
+  const list = [...Tasks.tasks].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  if (!list.length) {
+    rows.innerHTML = `<tr><td colspan="5">まだありません。上の欄から追加してください。</td></tr>`;
+  } else {
+    const canWrite = !!(gasUrl() && passphrase() && Tasks.sha);
+    rows.innerHTML = list.map((t) => `
+      <tr class="${t.status === "完了" ? "done" : ""}" data-id="${escHtml(t.id)}">
+        <td data-label="日付">${escHtml(formatDay(t.date))}</td>
+        <td data-label="やること" class="task-title"><span>${escHtml(t.title)}</span></td>
+        <td data-label="時間">${escHtml(t.time)}</td>
+        <td data-label="状態"><label class="done-label"><input type="checkbox" class="done-check" ${t.status === "完了" ? "checked" : ""} ${canWrite ? "" : "disabled"} /><span>${t.status === "完了" ? "完了" : "未完了"}</span></label></td>
+        <td data-label="カレンダー">${calBadge(t)}</td>
+      </tr>`).join("");
+  }
+  const writable = !!(gasUrl() && passphrase() && Tasks.sha);
+  document.getElementById("addBtn").disabled = !writable || Tasks.busy;
+  document.getElementById("syncBtn").disabled = !writable || Tasks.busy;
+}
+
+async function load() {
+  showMsg("");
+  try {
+    if (gasUrl()) {
+      const r = await fetch(gasUrl() + "?action=list", { cache: "no-store" });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.message || j.error);
+      Tasks.sha = j.sha;
+      Tasks.tasks = (j.data && j.data.tasks) || [];
+      if (!passphrase()) showMsg("保存するには、下の「接続の設定」で合言葉を記憶してください。", "info");
+    } else {
+      const r = await fetch(Tasks.RAW_URL, { cache: "no-store" });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const j = await r.json();
+      Tasks.sha = null;
+      Tasks.tasks = j.tasks || [];
+      showMsg("表示だけの状態です。保存するには、下の「接続の設定」でGASのURLと合言葉を記憶してください。", "info");
+      document.getElementById("setup").open = true;
+    }
+  } catch (e) {
+    showMsg("読み込みに失敗しました: " + e.message, "error");
+  }
+  render();
+}
+
+async function send(body) {
+  if (Tasks.busy) return null;
+  Tasks.busy = true; render();
+  try {
+    const r = await fetch(gasUrl(), { method: "POST", body: JSON.stringify(Object.assign({ passphrase: passphrase(), baseSha: Tasks.sha }, body)) });
+    const j = await r.json();
+    if (j.ok) {
+      Tasks.sha = j.sha;
+      Tasks.tasks = (j.data && j.data.tasks) || [];
+      showMsg(j.message || "保存しました", "success");
+      return j;
+    }
+    if (j.error === "unauthorized") showMsg("合言葉が違います。「接続の設定」を確認してください。", "error");
+    else if (j.error === "conflict") {
+      showMsg((j.message || "他から更新されていました。") + " 最新の内容を表示しました。もう一度操作してください。", "error");
+      if (j.data) { Tasks.sha = j.sha; Tasks.tasks = j.data.tasks || []; } else { Tasks.busy = false; await load(); }
+    } else showMsg("保存できませんでした: " + (j.message || j.error), "error");
+    return j;
+  } catch (e) {
+    showMsg("通信に失敗しました: " + e.message, "error");
+    return null;
+  } finally {
+    Tasks.busy = false; render();
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const toggle = document.getElementById("menuToggle");
+  const sidebar = document.getElementById("sidebar");
+  toggle.addEventListener("click", () => sidebar.classList.toggle("open"));
+  document.addEventListener("click", (e) => {
+    if (!sidebar.contains(e.target) && !toggle.contains(e.target)) sidebar.classList.remove("open");
+  });
+
+  document.getElementById("fDate").value = tomorrowJst();
+  document.getElementById("sUrl").value = gasUrl();
+  document.getElementById("sPass").value = passphrase();
+
+  document.getElementById("taskForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const task = {
+      date: document.getElementById("fDate").value,
+      title: document.getElementById("fTitle").value.trim(),
+      time: document.getElementById("fTime").value,
+    };
+    if (!task.date || !task.title || !task.time) { showMsg("日付・やること・時間を入れてください。", "error"); return; }
+    const j = await send({ action: "add", task });
+    if (j && j.ok) { document.getElementById("fTitle").value = ""; document.getElementById("fTime").value = ""; }
+  });
+
+  document.getElementById("taskRows").addEventListener("change", (e) => {
+    if (!e.target.classList.contains("done-check")) return;
+    const id = e.target.closest("tr").dataset.id;
+    send({ action: "setStatus", id, done: e.target.checked });
+  });
+
+  document.getElementById("syncBtn").addEventListener("click", () => send({ action: "syncCalendar" }));
+  document.getElementById("reloadBtn").addEventListener("click", load);
+  document.getElementById("saveSetup").addEventListener("click", () => {
+    store(Tasks.KEY_URL, document.getElementById("sUrl").value.trim());
+    store(Tasks.KEY_PASS, document.getElementById("sPass").value);
+    load();
+  });
+  document.getElementById("clearSetup").addEventListener("click", () => {
+    store(Tasks.KEY_URL, null); store(Tasks.KEY_PASS, null);
+    document.getElementById("sUrl").value = ""; document.getElementById("sPass").value = "";
+    load();
+  });
+
+  load();
+});

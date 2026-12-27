@@ -1,0 +1,57 @@
+# 「明日やること」の準備と使い方(MJ-005)
+
+- 作成: 2026-12-27(progress-tracker-dashboardのMJ-005、ユーザー承認「この計画で実装開始、✅は保存と同時、合言葉は端末記憶でOK」)。
+- 画面: `pages/tasks.html`(メニューの「明日やること」)。データ: `data/tomorrow-tasks.json`(日記の`journals.json`とは別ファイル)。
+- GAS: `gas/Code.gs`・`gas/appsscript.json`。合言葉・GitHubトークンはこのリポジトリには置かない(GASのスクリプトプロパティにだけ置く)。
+
+## 動き
+
+| 操作 | 表(JSON) | Googleカレンダー |
+|---|---|---|
+| 画面で保存(日付・やること・時間は必須) | 追加 | その場で1時間の予定を作る |
+| 画面でチェック | 完了/未完了 | その場で予定名の頭に✅を付ける/外す |
+| ルームで「【明日やること】〇〇 15時」 | Claudeが追加(source=room) | 「未登録」と表示。画面の「カレンダーに更新」で登録 |
+| ルームで「〇〇終わった」 | Claudeが完了にする | 「要更新」と表示。画面の「カレンダーに更新」で✅ |
+
+- 別の端末やルームで先に更新されていたら、上書きせずに最新の内容を表示し直す(GitHubの版=shaで確認)。
+- Googleカレンダーの予定には完了の印が無いため、完了は表で管理し、カレンダーは予定名の✅で表す。
+
+## 最初の準備(ユーザー作業、1回だけ)
+
+### 1. GitHubのトークンを作る(無料)
+GitHub公式の手順(Managing your personal access tokens)より:
+1. GitHub右上のプロフィール画像 → Settings → 左の Developer settings → Personal access tokens → Fine-grained tokens → Generate new token
+2. Token name(例: mirai-journal-tasks)、Expiration(期限)を選ぶ
+3. Repository access は「Only select repositories」で **mirai-journal だけ** を選ぶ
+4. Permissions の Repository permissions で **Contents を Read and write** にする(公式: このAPIには「Contents」の書き込み権限が必要)
+5. Generate token → 表示されたトークンをコピー(チャットには貼らない)
+
+### 2. GASを作る
+1. https://script.google.com で「新しいプロジェクト」を作る(名前例: Mirai Journal 明日やること)
+2. 左の歯車「プロジェクトの設定」→「「appsscript.json」マニフェスト ファイルをエディタで表示する」にチェック
+3. エディタで `Code.gs` を、このリポジトリの `gas/Code.gs` の中身に丸ごと置き換える
+4. `appsscript.json` を、このリポジトリの `gas/appsscript.json` の中身に丸ごと置き換える(タイムゾーン Asia/Tokyo などが入っている)
+5. 保存する
+
+### 3. 合言葉とトークンを入れる(スクリプトプロパティ)
+Apps Script公式の手順(Properties Service)より: 左の「プロジェクトの設定」→ スクリプト プロパティ →「スクリプト プロパティを追加」で、次の2つを入れて保存する。
+
+| プロパティ | 値 |
+|---|---|
+| `PASSPHRASE` | 自分で決めた合言葉 |
+| `GITHUB_TOKEN` | 1.でコピーしたトークン |
+
+### 4. 許可と公開
+1. エディタで関数 `authorizeOnce` を選んで「実行」→ Googleアカウントの許可画面で、カレンダーと外部サービスへの接続を許可する
+2. 右上「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」、次のユーザーとして実行「自分」、アクセスできるユーザー「全員」→ デプロイ
+3. 表示された「ウェブアプリのURL」(`/exec` で終わる)をコピー
+
+### 5. 画面で接続する(端末ごとに1回)
+`pages/tasks.html` の下の「接続の設定」に、GASのURLと合言葉を入れて「この端末に記憶」。PC・iPhoneそれぞれで1回ずつ行う。
+
+- `Code.gs` を直したときは、GASに貼り直して「デプロイを管理」→ 編集 → バージョン「新バージョン」で更新する。
+
+## ジャーナル専用ルームからの記録(Claudeの手順)
+- 「【明日やること】〇〇 15時」(日付が無ければ明日=日本時間)→ `data/tomorrow-tasks.json` の`tasks`に`taskSchema`どおり1件追加(`id`は`t_room_<unixミリ秒>`、`source`="room"、`calendarEventId`=null、`calendarDoneMarked`=false)。時間が無い・読めないときは聞く(時間は必須)。
+- 「〇〇終わった」→ 該当の`status`を"完了"、`completedAt`を記録。該当が複数・無いときは聞く。
+- JSONをPythonで確認してからmainへcommit・push。返答で「画面の『カレンダーに更新』で反映できます」と伝える。

@@ -35,6 +35,7 @@
         <a href="trends.html" class="nav-item"><i class="ti ti-world-search"></i><span>トレンド記録</span></a>
         <a href="career.html" class="nav-item"><i class="ti ti-rocket"></i><span>キャリア候補</span></a>
         <a href="weekly.html" class="nav-item"><i class="ti ti-calendar-stats"></i><span>週次レポート</span></a>
+        <a href="tasks.html" class="nav-item"><i class="ti ti-checklist"></i><span>明日やること</span></a>
         <div class="nav-section-label">このアプリ</div>
         <a href="settings.html" class="nav-item active"><i class="ti ti-info-circle"></i><span>このアプリについて</span></a>
       </nav>
@@ -56,6 +57,10 @@
             このアプリはAPIキーを一切使いません。すべてのデータ(ジャーナル本文・AI分析結果・目標・強み・キャリア候補・トレンド)は、
             このリポジトリの <code>data/journals.json</code> と <code>data/profile.json</code> を正本として管理されています。
             このサイト自体は、それらのJSONを読んで表示するだけの<strong>ビューアー</strong>です。
+          </p>
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;margin-top:8px;">
+            例外として「<a href="tasks.html">明日やること</a>」ページだけは、画面から追加・完了を保存できます(<code>data/tomorrow-tasks.json</code>)。
+            保存はGoogle Apps Script経由で行い、同時にGoogleカレンダーへ予定を登録します。合言葉はこの端末にだけ記憶され、GitHubには保存されません。
           </p>
         </div>
 

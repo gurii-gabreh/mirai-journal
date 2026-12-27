@@ -39,6 +39,7 @@ AIと音声で面談しながら1日を振り返り、目標への進捗・強�
 ### データ構成
 
 - **`data/journals.json`**: 日々のジャーナル本文(`rawTranscript`または`dailyReport`)+AI分析結果。高頻度で追記される。各エントリには`habits`(その日本文中で言及された習慣項目の実施有無を○×で記録する配列、固定マスタ無し、2026-10-19追加)も含む。
+- **`data/tomorrow-tasks.json`**: 「明日やること」の一覧(やること・時間・状態・カレンダー予定ID)。画面からGAS経由で、ジャーナル専用ルームからClaudeが書き込む(2026-12-27追加、MJ-005。詳細は`docs/tomorrow-tasks-setup.md`)。
 - **`data/profile.json`**: 目標・強み・キャリア候補・トレンド・週次レポート・自己分析などの集計データ。低頻度で、分析のたびにまとめて更新される。
 
 この2分割は、更新頻度・GAS書き込み方式との相性・破損時の被害範囲・git差分の見やすさを基準にした設計原則に基づく(詳細: `progress-tracker-dashboard`の`data/claude-core-rules.md`ルール29、`data/ai-config.json`の`management.jsonSplittingPrinciple`)。
@@ -46,6 +47,8 @@ AIと音声で面談しながら1日を振り返り、目標への進捗・強�
 ### 書き込みの方針
 
 このリポジトリへの書き込み(`data/journals.json`・`data/profile.json`の更新)は、**常にClaude Codeセッションが直接commitする**。サイト側(index.html・pages/*.html)にはデータの保存・編集・削除機能を一切持たせず、JSONを読んで表示するだけのビューアーとした。新規GASデプロイ・APIキー設定は不要。
+
+**例外(2026-12-27、MJ-005、ユーザー承認)**: 「明日やること」ページ(`pages/tasks.html`)だけは、画面から追加・完了を保存できる。保存はGAS(`gas/Code.gs`)が`data/tomorrow-tasks.json`への書き込みとGoogleカレンダーへの予定登録を行う。合言葉とGitHubトークンはGASのスクリプトプロパティにだけ置き、このリポジトリには置かない。日記本体(`journals.json`・`profile.json`)は引き続き表示専用。
 
 ### 旧構成からの変更点
 

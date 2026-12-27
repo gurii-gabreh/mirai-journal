@@ -1,0 +1,162 @@
+// Mirai Journal「明日やること」用GAS(MJ-005、2026-12-27)
+//
+// 役目: 画面(pages/tasks.html)からの保存を受けて、GitHubの data/tomorrow-tasks.json に書き込み、
+//       同時にGoogleカレンダー(既定のカレンダー)へ予定を作る/予定名の頭に✅を付け外しする。
+// 鍵: 合言葉(PASSPHRASE)とGitHubトークン(GITHUB_TOKEN)はスクリプトプロパティにだけ置く。
+//     このファイルには書かない(公開リポジトリのため)。
+// 教訓: CL-053(日本語の文字化け)→ 読み・書き・受信の3か所でUTF-8を明示。
+//       CL-072(複数端末の上書き)→ 画面が読んだ時点の版(sha)と一致するときだけ書き込む。
+// 根拠(公式): CalendarApp.createEvent(title,start,end)/CalendarEvent.setTitle/getId/deleteEvent、
+//       GitHub Contents API(更新にsha必須・不一致は409)。
+
+var FILE_PATH = "data/tomorrow-tasks.json";
+var EVENT_MINUTES = 60;   // 予定の長さ(1時間)
+var DONE_MARK = "✅";
+
+function doGet(e) {
+  try {
+    var f = readFile_();
+    return json_({ ok: true, sha: f.sha, data: f.data });
+  } catch (err) {
+    return json_({ ok: false, error: "read_failed", message: String(err) });
+  }
+}
+
+function doPost(e) {
+  var body;
+  try {
+    body = JSON.parse(Utilities.newBlob(e.postData.getBytes()).getDataAsString("UTF-8"));
+  } catch (err) {
+    return json_({ ok: false, error: "bad_request" });
+  }
+  var pass = prop_("PASSPHRASE");
+  if (!pass || body.passphrase !== pass) return json_({ ok: false, error: "unauthorized" });
+
+  var f;
+  try { f = readFile_(); } catch (err) { return json_({ ok: false, error: "read_failed", message: String(err) }); }
+  if (body.baseSha !== f.sha) {
+    return json_({ ok: false, error: "conflict", message: "他の端末かルームで更新されています。読み込み直してください。", sha: f.sha, data: f.data });
+  }
+
+  var data = f.data;
+  data.tasks = data.tasks || [];
+  var created = [];   // 書き込み失敗時に取り消す予定
+  var retitled = [];  // 書き込み失敗時に元へ戻す予定名 [event, oldTitle]
+  var message;
+  try {
+    if (body.action === "add") {
+      var t = body.task || {};
+      var title = String(t.title || "").trim();
+      if (!title) return json_({ ok: false, error: "invalid", message: "やることが空です" });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date || "")) return json_({ ok: false, error: "invalid", message: "日付が正しくありません" });
+      if (!/^\d{2}:\d{2}$/.test(t.time || "")) return json_({ ok: false, error: "invalid", message: "時間は必須です" });
+      var task = {
+        id: "t_" + new Date().getTime(),
+        date: t.date, time: t.time, title: title,
+        status: "未完了",
+        calendarEventId: null, calendarDoneMarked: false,
+        source: "screen",
+        createdAt: new Date().toISOString(), completedAt: null
+      };
+      var ev = createEvent_(task); created.push(ev);
+      task.calendarEventId = ev.getId();
+      data.tasks.push(task);
+      message = "保存してカレンダーに登録しました";
+    } else if (body.action === "setStatus") {
+      var target = findTask_(data, body.id);
+      if (!target) return json_({ ok: false, error: "not_found" });
+      target.status = body.done ? "完了" : "未完了";
+      target.completedAt = body.done ? new Date().toISOString() : null;
+      if (target.calendarEventId) applyMark_(target, retitled);
+      message = body.done ? "完了にしました" : "未完了に戻しました";
+    } else if (body.action === "syncCalendar") {
+      var n = 0;
+      data.tasks.forEach(function (x) {
+        if (!x.calendarEventId) {
+          var ev2 = createEvent_(x); created.push(ev2);
+          x.calendarEventId = ev2.getId(); x.calendarDoneMarked = false; n++;
+        }
+        if ((x.status === "完了") !== !!x.calendarDoneMarked) { applyMark_(x, retitled); n++; }
+      });
+      message = "カレンダーに更新しました(" + n + "件)";
+    } else {
+      return json_({ ok: false, error: "bad_action" });
+    }
+    var newSha = writeFile_(data, f.sha, "明日やること: " + body.action + "(画面から)");
+    return json_({ ok: true, message: message, sha: newSha, data: data });
+  } catch (err) {
+    // カレンダーだけ変わってJSONに残らない状態を防ぐ
+    created.forEach(function (ev) { try { ev.deleteEvent(); } catch (e2) {} });
+    retitled.forEach(function (p) { try { p[0].setTitle(p[1]); } catch (e3) {} });
+    if (err && err.conflict) return json_({ ok: false, error: "conflict", message: "保存の直前に他から更新されました。読み込み直してください。" });
+    return json_({ ok: false, error: "failed", message: String(err) });
+  }
+}
+
+function createEvent_(task) {
+  // スクリプトのタイムゾーンに頼らず、日本時間(+09:00)を明示して日時を作る
+  var start = new Date(task.date + "T" + task.time + ":00+09:00");
+  var end = new Date(start.getTime() + EVENT_MINUTES * 60 * 1000);
+  var title = (task.status === "完了" ? DONE_MARK : "") + task.title;
+  var ev = CalendarApp.getDefaultCalendar().createEvent(title, start, end);
+  task.calendarDoneMarked = task.status === "完了";
+  return ev;
+}
+
+function applyMark_(task, retitled) {
+  var ev = CalendarApp.getEventById(task.calendarEventId);
+  if (!ev) { task.calendarEventId = null; task.calendarDoneMarked = false; return; } // 予定が消されていた
+  var done = task.status === "完了";
+  var old = ev.getTitle();
+  var base = old.indexOf(DONE_MARK) === 0 ? old.slice(DONE_MARK.length) : old;
+  var next = (done ? DONE_MARK : "") + base;
+  if (next !== old) { ev.setTitle(next); retitled.push([ev, old]); }
+  task.calendarDoneMarked = done;
+}
+
+function findTask_(data, id) {
+  for (var i = 0; i < data.tasks.length; i++) if (data.tasks[i].id === id) return data.tasks[i];
+  return null;
+}
+
+function apiUrl_() {
+  return "https://api.github.com/repos/" + (prop_("GITHUB_REPO") || "gurii-gabreh/mirai-journal") + "/contents/" + FILE_PATH;
+}
+
+function headers_() {
+  return { Authorization: "Bearer " + prop_("GITHUB_TOKEN"), Accept: "application/vnd.github+json" };
+}
+
+function readFile_() {
+  var res = UrlFetchApp.fetch(apiUrl_() + "?ref=main", { method: "get", headers: headers_(), muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error("GitHub読み込み失敗 HTTP " + res.getResponseCode());
+  var j = JSON.parse(res.getContentText());
+  var text = Utilities.newBlob(Utilities.base64Decode(String(j.content).replace(/\n/g, ""))).getDataAsString("UTF-8");
+  return { sha: j.sha, data: JSON.parse(text) };
+}
+
+function writeFile_(data, sha, message) {
+  var payload = {
+    message: message,
+    content: Utilities.base64Encode(JSON.stringify(data, null, 2) + "\n", Utilities.Charset.UTF_8),
+    sha: sha,
+    branch: "main"
+  };
+  var res = UrlFetchApp.fetch(apiUrl_(), { method: "put", headers: headers_(), contentType: "application/json", payload: JSON.stringify(payload), muteHttpExceptions: true });
+  var code = res.getResponseCode();
+  if (code === 409) { var c = new Error("conflict"); c.conflict = true; throw c; }
+  if (code !== 200 && code !== 201) throw new Error("GitHub書き込み失敗 HTTP " + code + " " + res.getContentText().slice(0, 200));
+  return JSON.parse(res.getContentText()).content.sha;
+}
+
+function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k); }
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// 初回だけGASエディタで実行: カレンダーと外部通信の許可画面を出すため
+function authorizeOnce() {
+  CalendarApp.getDefaultCalendar();
+  UrlFetchApp.fetch("https://api.github.com/", { muteHttpExceptions: true });
+}
