@@ -1,7 +1,7 @@
 // Mirai Journal「明日やること」用GAS(MJ-005、2026-12-27)
 //
 // 役目: 画面(pages/tasks.html)からの保存を受けて、GitHubの data/tomorrow-tasks.json に書き込み、
-//       同時にGoogleカレンダー(既定のカレンダー)へ予定を作る/予定名の頭に✅を付け外しする。
+//       同時にGoogleカレンダー(既定のカレンダー)へ予定を作る/完了時は予定名を「✅予定名→完了」にする(戻すと元の名前)。
 // 鍵: 合言葉(PASSPHRASE)とGitHubトークン(GITHUB_TOKEN)はスクリプトプロパティにだけ置く。
 //     このファイルには書かない(公開リポジトリのため)。
 // 教訓: CL-053(日本語の文字化け)→ 読み・書き・受信の3か所でUTF-8を明示。
@@ -11,7 +11,8 @@
 
 var FILE_PATH = "data/tomorrow-tasks.json";
 var EVENT_MINUTES = 60;   // 予定の長さ(1時間)
-var DONE_MARK = "✅";
+var DONE_MARK = "✅";        // 完了時の予定名: ✅ + 予定名 + →完了(2026-12-29 ユーザー指定)
+var DONE_SUFFIX = "→完了";
 
 function doGet(e) {
   try {
@@ -78,6 +79,7 @@ function doPost(e) {
         }
         if ((x.status === "完了") !== !!x.calendarDoneMarked) { applyMark_(x, retitled); n++; }
       });
+      if (n === 0) return json_({ ok: true, message: "反映するものはありませんでした", sha: f.sha, data: data });
       message = "カレンダーに更新しました(" + n + "件)";
     } else {
       return json_({ ok: false, error: "bad_action" });
@@ -97,7 +99,7 @@ function createEvent_(task) {
   // スクリプトのタイムゾーンに頼らず、日本時間(+09:00)を明示して日時を作る
   var start = new Date(task.date + "T" + task.time + ":00+09:00");
   var end = new Date(start.getTime() + EVENT_MINUTES * 60 * 1000);
-  var title = (task.status === "完了" ? DONE_MARK : "") + task.title;
+  var title = task.status === "完了" ? doneTitle_(task.title) : task.title;
   var ev = CalendarApp.getDefaultCalendar().createEvent(title, start, end);
   task.calendarDoneMarked = task.status === "完了";
   return ev;
@@ -108,10 +110,20 @@ function applyMark_(task, retitled) {
   if (!ev) { task.calendarEventId = null; task.calendarDoneMarked = false; return; } // 予定が消されていた
   var done = task.status === "完了";
   var old = ev.getTitle();
-  var base = old.indexOf(DONE_MARK) === 0 ? old.slice(DONE_MARK.length) : old;
-  var next = (done ? DONE_MARK : "") + base;
+  var base = baseTitle_(old);
+  var next = done ? doneTitle_(base) : base;
   if (next !== old) { ev.setTitle(next); retitled.push([ev, old]); }
   task.calendarDoneMarked = done;
+}
+
+function doneTitle_(title) { return DONE_MARK + title + DONE_SUFFIX; }
+
+// 予定名から完了の印を外す(旧形式「✅予定名」にも対応)
+function baseTitle_(title) {
+  var t = title;
+  if (t.indexOf(DONE_MARK) === 0) t = t.slice(DONE_MARK.length);
+  if (t.length >= DONE_SUFFIX.length && t.slice(-DONE_SUFFIX.length) === DONE_SUFFIX) t = t.slice(0, -DONE_SUFFIX.length);
+  return t;
 }
 
 function findTask_(data, id) {
