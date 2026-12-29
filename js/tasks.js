@@ -18,6 +18,7 @@ const Tasks = {
   day: null,         // 入力画面で開いている日(YYYY-MM-DD)
   calYear: null,
   calMonth: null,    // 0〜11
+  editing: null,     // 編集中のタスクid(2026-12-29: やること・日付・時間を編集可)
 };
 
 function store(k, v) {
@@ -63,16 +64,25 @@ function render() {
   renderCalendar();
   const list = Tasks.tasks.filter((t) => t.date === Tasks.day).sort((a, b) => a.time.localeCompare(b.time));
   if (!list.length) {
-    rows.innerHTML = `<tr><td colspan="5">この日のタスクはまだありません。上の欄から追加してください。</td></tr>`;
+    rows.innerHTML = `<tr><td colspan="6">この日のタスクはまだありません。上の欄から追加してください。</td></tr>`;
   } else {
     const canWrite = !!(gasUrl() && passphrase() && Tasks.sha);
-    rows.innerHTML = list.map((t) => `
+    rows.innerHTML = list.map((t) => t.id === Tasks.editing && canWrite ? `
+      <tr class="editing" data-id="${escHtml(t.id)}">
+        <td data-label="日付"><input class="form-input e-date" type="date" value="${escHtml(t.date)}" required /></td>
+        <td data-label="やること"><input class="form-input e-title" type="text" maxlength="100" value="${escHtml(t.title)}" required /></td>
+        <td data-label="時間"><input class="form-input e-time" type="time" value="${escHtml(t.time)}" required /></td>
+        <td data-label="状態">${t.status === "完了" ? "完了" : "未完了"}</td>
+        <td data-label="カレンダー">${calBadge(t)}</td>
+        <td data-label="操作"><div class="row-actions"><button type="button" class="btn-primary e-save">保存</button><button type="button" class="btn-secondary e-cancel">やめる</button></div></td>
+      </tr>` : `
       <tr class="${t.status === "完了" ? "done" : ""}" data-id="${escHtml(t.id)}">
         <td data-label="日付">${escHtml(formatDay(t.date))}</td>
         <td data-label="やること" class="task-title"><span>${escHtml(t.title)}</span></td>
         <td data-label="時間">${escHtml(t.time)}</td>
         <td data-label="状態"><label class="done-label"><input type="checkbox" class="done-check" ${t.status === "完了" ? "checked" : ""} ${canWrite ? "" : "disabled"} /><span>${t.status === "完了" ? "完了" : "未完了"}</span></label></td>
         <td data-label="カレンダー">${calBadge(t)}</td>
+        <td data-label="操作"><button type="button" class="btn-secondary edit-btn" ${canWrite ? "" : "disabled"}><i class="ti ti-pencil"></i> 編集</button></td>
       </tr>`).join("");
   }
   const writable = !!(gasUrl() && passphrase() && Tasks.sha);
@@ -193,7 +203,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const b = e.target.closest(".cal-day[data-date]");
     if (b) showView("day", b.dataset.date);
   });
-  document.getElementById("backBtn").addEventListener("click", () => showView("cal"));
+  document.getElementById("backBtn").addEventListener("click", () => { Tasks.editing = null; showView("cal"); });
   document.getElementById("sUrl").value = gasUrl();
   document.getElementById("sPass").value = passphrase();
 
@@ -207,6 +217,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!task.date || !task.title || !task.time) { showMsg("日付・やること・時間を入れてください。", "error"); return; }
     const j = await send({ action: "add", task });
     if (j && j.ok) { document.getElementById("fTitle").value = ""; document.getElementById("fTime").value = ""; }
+  });
+
+  document.getElementById("taskRows").addEventListener("click", async (e) => {
+    const tr = e.target.closest("tr");
+    if (!tr) return;
+    if (e.target.closest(".edit-btn")) { Tasks.editing = tr.dataset.id; render(); return; }
+    if (e.target.closest(".e-cancel")) { Tasks.editing = null; render(); return; }
+    if (e.target.closest(".e-save")) {
+      const title = tr.querySelector(".e-title").value.trim();
+      const date = tr.querySelector(".e-date").value;
+      const time = tr.querySelector(".e-time").value;
+      if (!title || !date || !time) { showMsg("日付・やること・時間を入れてください。", "error"); return; }
+      const j = await send({ action: "edit", id: tr.dataset.id, title, date, time });
+      if (j && j.ok) { Tasks.editing = null; render(); }
+    }
   });
 
   document.getElementById("taskRows").addEventListener("change", (e) => {

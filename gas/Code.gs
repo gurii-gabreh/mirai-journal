@@ -7,7 +7,7 @@
 // 教訓: CL-053(日本語の文字化け)→ 読み・書き・受信の3か所でUTF-8を明示。
 //       CL-072(複数端末の上書き)→ 画面が読んだ時点の版(sha)と一致するときだけ書き込む。
 // 根拠(公式): CalendarApp.createEvent(title,start,end)/CalendarEvent.setTitle/getId/deleteEvent、
-//       GitHub Contents API(更新にsha必須・不一致は409)。
+//       CalendarEvent.setTime/getStartTime/getEndTime、GitHub Contents API(更新にsha必須・不一致は409)。
 
 var FILE_PATH = "data/tomorrow-tasks.json";
 var EVENT_MINUTES = 60;   // 予定の長さ(1時間)
@@ -30,12 +30,16 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: "bad_request" });
   }
+  // 「カレンダーに更新(syncCalendar)」だけは合言葉なしで受け付ける(2026-12-29 ユーザー承認)。
+  // GitHubのJSONの内容どおりにカレンダーを合わせるだけで、JSONの中身は変えられないため。
+  // ジャーナル専用ルームから追加した直後に呼び出す(ルームには合言葉を渡せない: GASはリクエストのヘッダーを読めない)。
+  var isSync = body.action === "syncCalendar";
   var pass = prop_("PASSPHRASE");
-  if (!pass || body.passphrase !== pass) return json_({ ok: false, error: "unauthorized" });
+  if (!isSync && (!pass || body.passphrase !== pass)) return json_({ ok: false, error: "unauthorized" });
 
   var f;
   try { f = readFile_(); } catch (err) { return json_({ ok: false, error: "read_failed", message: String(err) }); }
-  if (body.baseSha !== f.sha) {
+  if (!isSync && body.baseSha !== f.sha) {
     return json_({ ok: false, error: "conflict", message: "他の端末かルームで更新されています。読み込み直してください。", sha: f.sha, data: f.data });
   }
 
@@ -43,6 +47,7 @@ function doPost(e) {
   data.tasks = data.tasks || [];
   var created = [];   // 書き込み失敗時に取り消す予定
   var retitled = [];  // 書き込み失敗時に元へ戻す予定名 [event, oldTitle]
+  var retimed = [];   // 書き込み失敗時に元へ戻す予定の日時 [event, oldStart, oldEnd]
   var message;
   try {
     if (body.action === "add") {
@@ -70,6 +75,29 @@ function doPost(e) {
       target.completedAt = body.done ? new Date().toISOString() : null;
       if (target.calendarEventId) applyMark_(target, retitled);
       message = body.done ? "完了にしました" : "未完了に戻しました";
+    } else if (body.action === "edit") {
+      // やること・日付・時間の編集(2026-12-29 ユーザー依頼)。予定の名前と日時も合わせて直す
+      var et = findTask_(data, body.id);
+      if (!et) return json_({ ok: false, error: "not_found" });
+      var nt = String(body.title || "").trim();
+      if (!nt) return json_({ ok: false, error: "invalid", message: "やることが空です" });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date || "")) return json_({ ok: false, error: "invalid", message: "日付が正しくありません" });
+      if (!/^\d{2}:\d{2}$/.test(body.time || "")) return json_({ ok: false, error: "invalid", message: "時間は必須です" });
+      et.title = nt; et.date = body.date; et.time = body.time;
+      if (et.calendarEventId) {
+        var eev = CalendarApp.getEventById(et.calendarEventId);
+        if (!eev) { et.calendarEventId = null; et.calendarDoneMarked = false; }
+        else {
+          var st = new Date(et.date + "T" + et.time + ":00+09:00");
+          retimed.push([eev, eev.getStartTime(), eev.getEndTime()]);
+          eev.setTime(st, new Date(st.getTime() + EVENT_MINUTES * 60 * 1000));
+          var oldT = eev.getTitle();
+          var newT = et.status === "完了" ? doneTitle_(nt) : nt;
+          if (newT !== oldT) { retitled.push([eev, oldT]); eev.setTitle(newT); }
+          et.calendarDoneMarked = et.status === "完了";
+        }
+      }
+      message = "変更しました";
     } else if (body.action === "syncCalendar") {
       var n = 0;
       data.tasks.forEach(function (x) {
@@ -90,6 +118,7 @@ function doPost(e) {
     // カレンダーだけ変わってJSONに残らない状態を防ぐ
     created.forEach(function (ev) { try { ev.deleteEvent(); } catch (e2) {} });
     retitled.forEach(function (p) { try { p[0].setTitle(p[1]); } catch (e3) {} });
+    retimed.forEach(function (p) { try { p[0].setTime(p[1], p[2]); } catch (e4) {} });
     if (err && err.conflict) return json_({ ok: false, error: "conflict", message: "保存の直前に他から更新されました。読み込み直してください。" });
     return json_({ ok: false, error: "failed", message: String(err) });
   }

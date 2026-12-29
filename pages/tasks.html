@@ -42,6 +42,9 @@
     .cal-hint { font-size: 11px; color: var(--text-muted); margin-top: 8px; }
     .day-head { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; flex-wrap: wrap; }
     .day-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .edit-btn, .row-actions button { padding: 6px 10px; font-size: 12px; }
+    tr.editing .form-input { padding: 6px 8px; }
     .setup summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); }
     @media (max-width: 640px) {
       .task-form { grid-template-columns: 1fr 1fr; }
@@ -146,7 +149,7 @@
           <div class="card">
             <div class="card-header"><h2><i class="ti ti-list-check"></i>この日のタスク(時間順)</h2></div>
             <table class="task-table">
-              <thead><tr><th>日付</th><th>やること</th><th>時間</th><th>状態</th><th>カレンダー</th></tr></thead>
+              <thead><tr><th>日付</th><th>やること</th><th>時間</th><th>状態</th><th>カレンダー</th><th></th></tr></thead>
               <tbody id="taskRows"></tbody>
             </table>
           </div>
