@@ -18,12 +18,12 @@
       "date": "2026-12-30",
       "time": "10:00",
       "title": "AIアプリ開発",
-      "status": "未完了",
+      "status": "完了",
       "calendarEventId": "3oav44nu8trmn90u00slmbtiug@google.com",
-      "calendarDoneMarked": false,
+      "calendarDoneMarked": true,
       "source": "screen",
       "createdAt": "2026-12-29T08:56:04.482Z",
-      "completedAt": null
+      "completedAt": "2026-12-29T09:08:45.686Z"
     }
   ]
 }
