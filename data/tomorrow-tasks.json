@@ -12,5 +12,18 @@
     "createdAt": "追加日時(ISO8601)",
     "completedAt": "完了日時(ISO8601)、未完了ならnull"
   },
-  "tasks": []
+  "tasks": [
+    {
+      "id": "t_1798534564482",
+      "date": "2026-12-30",
+      "time": "10:00",
+      "title": "AIアプリ開発",
+      "status": "未完了",
+      "calendarEventId": "3oav44nu8trmn90u00slmbtiug@google.com",
+      "calendarDoneMarked": false,
+      "source": "screen",
+      "createdAt": "2026-12-29T08:56:04.482Z",
+      "completedAt": null
+    }
+  ]
 }
