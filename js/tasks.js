@@ -1,4 +1,6 @@
-// tasks.js — 「明日やること」ページ(MJ-005、2026-12-27)
+// tasks.js — 「タスク入力」ページ(MJ-005、2026-12-27作成、2026-12-29に名前変更・カレンダー画面を追加)
+//
+// 画面: ①カレンダー画面(月表示、タスクがある日は色付き、全部の日をクリック可)→ ②入力画面(その日の追加欄+その日のタスク表、時間順)。
 //
 // 読み込み: GASのURLが設定済みならGAS(doGet)から一覧と版(sha)を取得。未設定ならGitHubのJSONを読むだけ(保存不可)。
 // 保存: GAS(doPost)へ送り、GASがGitHubのJSONとGoogleカレンダーを更新する。
@@ -12,6 +14,10 @@ const Tasks = {
   sha: null,
   tasks: [],
   busy: false,
+  view: "cal",      // "cal" または "day"
+  day: null,         // 入力画面で開いている日(YYYY-MM-DD)
+  calYear: null,
+  calMonth: null,    // 0〜11
 };
 
 function store(k, v) {
@@ -54,9 +60,10 @@ function calBadge(t) {
 
 function render() {
   const rows = document.getElementById("taskRows");
-  const list = [...Tasks.tasks].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  renderCalendar();
+  const list = Tasks.tasks.filter((t) => t.date === Tasks.day).sort((a, b) => a.time.localeCompare(b.time));
   if (!list.length) {
-    rows.innerHTML = `<tr><td colspan="5">まだありません。上の欄から追加してください。</td></tr>`;
+    rows.innerHTML = `<tr><td colspan="5">この日のタスクはまだありません。上の欄から追加してください。</td></tr>`;
   } else {
     const canWrite = !!(gasUrl() && passphrase() && Tasks.sha);
     rows.innerHTML = list.map((t) => `
@@ -71,6 +78,50 @@ function render() {
   const writable = !!(gasUrl() && passphrase() && Tasks.sha);
   document.getElementById("addBtn").disabled = !writable || Tasks.busy;
   document.getElementById("syncBtn").disabled = !writable || Tasks.busy;
+}
+
+function jstToday() {
+  return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function renderCalendar() {
+  const y = Tasks.calYear, m = Tasks.calMonth;
+  document.getElementById("calMonthLabel").textContent = `${y}年${m + 1}月`;
+  const counts = {};
+  Tasks.tasks.forEach((t) => { counts[t.date] = (counts[t.date] || 0) + 1; });
+  const today = jstToday();
+  const firstDow = new Date(Date.UTC(y, m, 1)).getUTCDay();
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  let html = ["日", "月", "火", "水", "木", "金", "土"].map((d) => `<div class="cal-dow">${d}</div>`).join("");
+  for (let i = 0; i < firstDow; i++) html += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= days; d++) {
+    const ymd = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const n = counts[ymd] || 0;
+    const cls = ["cal-day", n ? "has-task" : "", ymd === today ? "is-today" : ""].filter(Boolean).join(" ");
+    html += `<button type="button" class="${cls}" data-date="${ymd}" title="${n ? n + "件" : "タスクなし"}">${d}</button>`;
+  }
+  document.getElementById("calGrid").innerHTML = html;
+}
+
+function moveMonth(delta) {
+  let m = Tasks.calMonth + delta, y = Tasks.calYear;
+  if (m < 0) { m = 11; y -= 1; }
+  if (m > 11) { m = 0; y += 1; }
+  Tasks.calMonth = m; Tasks.calYear = y;
+  renderCalendar();
+}
+
+function showView(view, day) {
+  Tasks.view = view;
+  if (day) {
+    Tasks.day = day;
+    document.getElementById("fDate").value = day;
+    document.getElementById("dayTitle").textContent = formatDay(day);
+  }
+  document.getElementById("calView").hidden = view !== "cal";
+  document.getElementById("dayView").hidden = view !== "day";
+  render();
+  window.scrollTo(0, 0);
 }
 
 async function load() {
@@ -132,14 +183,24 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!sidebar.contains(e.target) && !toggle.contains(e.target)) sidebar.classList.remove("open");
   });
 
-  document.getElementById("fDate").value = tomorrowJst();
+  const t0 = jstToday();
+  Tasks.calYear = Number(t0.slice(0, 4));
+  Tasks.calMonth = Number(t0.slice(5, 7)) - 1;
+  Tasks.day = tomorrowJst();
+  document.getElementById("calPrev").addEventListener("click", () => moveMonth(-1));
+  document.getElementById("calNext").addEventListener("click", () => moveMonth(1));
+  document.getElementById("calGrid").addEventListener("click", (e) => {
+    const b = e.target.closest(".cal-day[data-date]");
+    if (b) showView("day", b.dataset.date);
+  });
+  document.getElementById("backBtn").addEventListener("click", () => showView("cal"));
   document.getElementById("sUrl").value = gasUrl();
   document.getElementById("sPass").value = passphrase();
 
   document.getElementById("taskForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const task = {
-      date: document.getElementById("fDate").value,
+      date: Tasks.day,
       title: document.getElementById("fTitle").value.trim(),
       time: document.getElementById("fTime").value,
     };

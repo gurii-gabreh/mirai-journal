@@ -1,7 +1,7 @@
 # 「明日やること」の準備と使い方(MJ-005)
 
 - 作成: 2026-12-27(progress-tracker-dashboardのMJ-005、ユーザー承認「この計画で実装開始、✅は保存と同時、合言葉は端末記憶でOK」)。
-- 画面: `pages/tasks.html`(メニューの「明日やること」)。データ: `data/tomorrow-tasks.json`(日記の`journals.json`とは別ファイル)。
+- 画面: `pages/tasks.html`(メニューの「タスク入力」。2026-12-29に「明日やること」から名前変更し、最初に月カレンダーを表示→日付を押すとその日の入力画面、に変更)。データ: `data/tomorrow-tasks.json`(日記の`journals.json`とは別ファイル)。
 - GAS: `gas/Code.gs`・`gas/appsscript.json`。合言葉・GitHubトークンはこのリポジトリには置かない(GASのスクリプトプロパティにだけ置く)。
 
 ## 動き
@@ -48,7 +48,7 @@ Apps Script公式の手順(Properties Service)より: 左の「プロジェク�
 3. 表示された「ウェブアプリのURL」(`/exec` で終わる)をコピー
 
 ### 5. 画面で接続する(端末ごとに1回)
-`pages/tasks.html` の下の「接続の設定」に、GASのURLと合言葉を入れて「この端末に記憶」。PC・iPhoneそれぞれで1回ずつ行う。
+`pages/tasks.html`(タスク入力)のカレンダー画面の下にある「接続の設定」に、GASのURLと合言葉を入れて「この端末に記憶」。PC・iPhoneそれぞれで1回ずつ行う。
 
 - `Code.gs` を直したときは、GASに貼り直して「デプロイを管理」→ 編集 → バージョン「新バージョン」で更新する。
 

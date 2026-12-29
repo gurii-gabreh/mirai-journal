@@ -48,7 +48,7 @@ AIと音声で面談しながら1日を振り返り、目標への進捗・強�
 
 このリポジトリへの書き込み(`data/journals.json`・`data/profile.json`の更新)は、**常にClaude Codeセッションが直接commitする**。サイト側(index.html・pages/*.html)にはデータの保存・編集・削除機能を一切持たせず、JSONを読んで表示するだけのビューアーとした。新規GASデプロイ・APIキー設定は不要。
 
-**例外(2026-12-27、MJ-005、ユーザー承認)**: 「明日やること」ページ(`pages/tasks.html`)だけは、画面から追加・完了を保存できる。保存はGAS(`gas/Code.gs`)が`data/tomorrow-tasks.json`への書き込みとGoogleカレンダーへの予定登録を行う。合言葉とGitHubトークンはGASのスクリプトプロパティにだけ置き、このリポジトリには置かない。日記本体(`journals.json`・`profile.json`)は引き続き表示専用。
+**例外(2026-12-27、MJ-005、ユーザー承認)**: 「タスク入力」ページ(`pages/tasks.html`、2026-12-29に「明日やること」から名前変更)だけは、画面から追加・完了を保存できる。保存はGAS(`gas/Code.gs`)が`data/tomorrow-tasks.json`への書き込みとGoogleカレンダーへの予定登録を行う。合言葉とGitHubトークンはGASのスクリプトプロパティにだけ置き、このリポジトリには置かない。日記本体(`journals.json`・`profile.json`)は引き続き表示専用。
 
 ### 旧構成からの変更点
 

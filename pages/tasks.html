@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>明日やること — Mirai Journal</title>
+  <title>タスク入力 — Mirai Journal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
@@ -25,6 +25,23 @@
     .cal-ok { background: var(--accent-green-light); color: var(--accent-green); }
     .cal-none { background: #f3f4f6; color: #6b7280; }
     .cal-pending { background: var(--accent-amber-light); color: var(--accent-amber); }
+    /* カレンダー(ジャーナル一覧と同じブロック型・月表示)。全部の日をクリックでき、タスクがある日は色付き(2026-12-29) */
+    .cal-wrap { max-width: 420px; }
+    .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+    .cal-nav-btn { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary); cursor: pointer; padding: 2px 8px; font-size: 13px; }
+    .cal-nav-btn:hover { background: var(--bg-base); }
+    .cal-month-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-dow { font-size: 10px; color: var(--text-muted); text-align: center; padding-bottom: 4px; }
+    .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 12px; color: var(--text-muted); cursor: pointer; border: none; background: none; font-family: var(--font-main); }
+    .cal-day:hover { background: var(--bg-base); }
+    .cal-day.empty { visibility: hidden; cursor: default; }
+    .cal-day.is-today { box-shadow: inset 0 0 0 1px var(--accent-blue); }
+    .cal-day.has-task { background: var(--accent-blue); color: #fff; font-weight: 600; }
+    .cal-day.has-task:hover { opacity: .85; }
+    .cal-hint { font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+    .day-head { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; flex-wrap: wrap; }
+    .day-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
     .setup summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); }
     @media (max-width: 640px) {
       .task-form { grid-template-columns: 1fr 1fr; }
@@ -51,13 +68,13 @@
       <nav class="sidebar-nav">
         <div class="nav-section-label">メイン</div>
         <a href="../index.html" class="nav-item"><i class="ti ti-layout-dashboard"></i><span>ダッシュボード</span></a>
-        <a href="journal.html" class="nav-item"><i class="ti ti-pencil"></i><span>ジャーナル履歴</span></a>
+        <a href="journal.html" class="nav-item"><i class="ti ti-pencil"></i><span>ジャーナル一覧</span></a>
         <a href="goals.html" class="nav-item"><i class="ti ti-target"></i><span>目標一覧</span></a>
         <a href="analysis.html" class="nav-item"><i class="ti ti-chart-radar"></i><span>自己分析</span></a>
         <a href="trends.html" class="nav-item"><i class="ti ti-world-search"></i><span>トレンド記録</span></a>
         <a href="career.html" class="nav-item"><i class="ti ti-rocket"></i><span>キャリア候補</span></a>
         <a href="weekly.html" class="nav-item"><i class="ti ti-calendar-stats"></i><span>週次レポート</span></a>
-        <a href="tasks.html" class="nav-item active"><i class="ti ti-checklist"></i><span>明日やること</span></a>
+        <a href="tasks.html" class="nav-item active"><i class="ti ti-checklist"></i><span>タスク入力</span></a>
         <div class="nav-section-label">このアプリ</div>
         <a href="settings.html" class="nav-item"><i class="ti ti-info-circle"></i><span>このアプリについて</span></a>
       </nav>
@@ -66,48 +83,73 @@
     <main class="main-content">
       <header class="top-header">
         <button class="menu-toggle" id="menuToggle"><i class="ti ti-menu-2"></i></button>
-        <div class="header-title"><h1>明日やること</h1></div>
+        <div class="header-title"><h1>タスク入力</h1></div>
       </header>
 
       <div class="content-body">
         <div id="msg"></div>
 
-        <div class="card" style="margin-bottom:1rem;">
-          <div class="card-header"><h2><i class="ti ti-plus"></i>やることを追加</h2></div>
-          <form id="taskForm" class="task-form" autocomplete="off">
-            <div class="form-group"><label class="form-label" for="fDate">日付</label><input class="form-input" type="date" id="fDate" required /></div>
-            <div class="form-group fg-title"><label class="form-label" for="fTitle">やること</label><input class="form-input" type="text" id="fTitle" required maxlength="100" placeholder="例: 資格の勉強" /></div>
-            <div class="form-group"><label class="form-label" for="fTime">時間(必須)</label><input class="form-input" type="time" id="fTime" required /></div>
-            <div class="form-group fg-btn"><button type="submit" class="btn-primary" id="addBtn">保存</button></div>
-          </form>
-          <p class="form-hint">保存すると、Googleカレンダーにも1時間の予定として登録されます。</p>
-        </div>
-
-        <div class="card" style="margin-bottom:1rem;">
-          <div class="card-header">
-            <h2><i class="ti ti-list-check"></i>一覧</h2>
-          </div>
-          <div class="task-actions" style="margin:0 0 10px;">
-            <button type="button" class="btn-secondary" id="syncBtn"><i class="ti ti-calendar-up"></i> カレンダーに更新</button>
-            <button type="button" class="btn-secondary" id="reloadBtn"><i class="ti ti-refresh"></i> 読み込み直す</button>
-          </div>
-          <p class="form-hint" style="margin-bottom:8px;">「カレンダーに更新」は、ジャーナル専用ルームから追加・完了した分をカレンダーに反映します。</p>
-          <table class="task-table">
-            <thead><tr><th>日付</th><th>やること</th><th>時間</th><th>状態</th><th>カレンダー</th></tr></thead>
-            <tbody id="taskRows"><tr><td colspan="5">読み込み中…</td></tr></tbody>
-          </table>
-        </div>
-
-        <div class="card">
-          <details class="setup" id="setup">
-            <summary><i class="ti ti-key"></i> 接続の設定(この端末に記憶します)</summary>
-            <div style="margin-top:12px;max-width:600px;">
-              <div class="form-group"><label class="form-label" for="sUrl">GASのURL(/exec で終わるもの)</label><input class="form-input" type="url" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" /></div>
-              <div class="form-group"><label class="form-label" for="sPass">合言葉</label><input class="form-input" type="password" id="sPass" /></div>
-              <div class="task-actions"><button type="button" class="btn-primary" id="saveSetup">この端末に記憶</button><button type="button" class="btn-secondary" id="clearSetup">記憶を消す</button></div>
-              <p class="form-hint">合言葉はこの端末のブラウザにだけ保存され、GitHubには保存されません。</p>
+        <!-- ① カレンダー画面 -->
+        <div id="calView">
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="card-header"><h2><i class="ti ti-calendar"></i>カレンダー</h2></div>
+            <div class="cal-wrap">
+              <div class="cal-nav">
+                <button type="button" class="cal-nav-btn" id="calPrev" aria-label="前の月"><i class="ti ti-chevron-left"></i></button>
+                <span class="cal-month-label" id="calMonthLabel"></span>
+                <button type="button" class="cal-nav-btn" id="calNext" aria-label="次の月"><i class="ti ti-chevron-right"></i></button>
+              </div>
+              <div class="cal-grid" id="calGrid"></div>
+              <p class="cal-hint">日付を押すと、その日のタスクの入力画面に切り替わります。色付きの日はタスクがある日です。</p>
             </div>
-          </details>
+          </div>
+
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="task-actions" style="margin:0 0 8px;">
+              <button type="button" class="btn-secondary" id="syncBtn"><i class="ti ti-calendar-up"></i> カレンダーに更新</button>
+              <button type="button" class="btn-secondary" id="reloadBtn"><i class="ti ti-refresh"></i> 読み込み直す</button>
+            </div>
+            <p class="form-hint">「カレンダーに更新」は、ジャーナル専用ルームから追加・完了した分をGoogleカレンダーに反映します。</p>
+          </div>
+
+          <div class="card">
+            <details class="setup" id="setup">
+              <summary><i class="ti ti-key"></i> 接続の設定(この端末に記憶します)</summary>
+              <div style="margin-top:12px;max-width:600px;">
+                <div class="form-group"><label class="form-label" for="sUrl">GASのURL(/exec で終わるもの)</label><input class="form-input" type="url" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" /></div>
+                <div class="form-group"><label class="form-label" for="sPass">合言葉</label><input class="form-input" type="password" id="sPass" /></div>
+                <div class="task-actions"><button type="button" class="btn-primary" id="saveSetup">この端末に記憶</button><button type="button" class="btn-secondary" id="clearSetup">記憶を消す</button></div>
+                <p class="form-hint">合言葉はこの端末のブラウザにだけ保存され、GitHubには保存されません。</p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- ② 入力画面(日付をクリックしたとき) -->
+        <div id="dayView" hidden>
+          <div class="day-head">
+            <button type="button" class="btn-secondary" id="backBtn"><i class="ti ti-arrow-left"></i> カレンダーに戻る</button>
+            <span class="day-title" id="dayTitle"></span>
+          </div>
+
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="card-header"><h2><i class="ti ti-plus"></i>やることを追加</h2></div>
+            <form id="taskForm" class="task-form" autocomplete="off">
+              <div class="form-group"><label class="form-label" for="fDate">日付</label><input class="form-input" type="date" id="fDate" required readonly /></div>
+              <div class="form-group fg-title"><label class="form-label" for="fTitle">やること</label><input class="form-input" type="text" id="fTitle" required maxlength="100" placeholder="例: 資格の勉強" /></div>
+              <div class="form-group"><label class="form-label" for="fTime">時間(必須)</label><input class="form-input" type="time" id="fTime" required /></div>
+              <div class="form-group fg-btn"><button type="submit" class="btn-primary" id="addBtn">保存</button></div>
+            </form>
+            <p class="form-hint">保存すると、Googleカレンダーにも1時間の予定として登録されます。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2><i class="ti ti-list-check"></i>この日のタスク(時間順)</h2></div>
+            <table class="task-table">
+              <thead><tr><th>日付</th><th>やること</th><th>時間</th><th>状態</th><th>カレンダー</th></tr></thead>
+              <tbody id="taskRows"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </main>
