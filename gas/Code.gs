@@ -10,6 +10,8 @@
 //       CalendarEvent.setTime/getStartTime/getEndTime、GitHub Contents API(更新にsha必須・不一致は409)。
 
 var FILE_PATH = "data/tomorrow-tasks.json";
+var JOURNAL_PATH = "data/journals.json";   // ジャーナル入力(2026-12-29追加)
+var PROFILE_PATH = "data/profile.json";    // いつもやること(routineItems、2026-12-29追加)
 var EVENT_MINUTES = 60;   // 予定の長さ(1時間)
 var DONE_MARK = "✅";        // 完了時の予定名: ✅ + 予定名 + →完了(2026-12-29 ユーザー指定)
 var DONE_SUFFIX = "→完了";
@@ -36,6 +38,9 @@ function doPost(e) {
   var isSync = body.action === "syncCalendar";
   var pass = prop_("PASSPHRASE");
   if (!isSync && (!pass || body.passphrase !== pass)) return json_({ ok: false, error: "unauthorized" });
+
+  if (body.action === "addJournal") return addJournal_(body);
+  if (body.action === "saveRoutine") return saveRoutine_(body);
 
   var f;
   try { f = readFile_(); } catch (err) { return json_({ ok: false, error: "read_failed", message: String(err) }); }
@@ -145,6 +150,81 @@ function applyMark_(task, retitled) {
   task.calendarDoneMarked = done;
 }
 
+// ジャーナル入力(2026-12-29 ユーザー依頼「ジャーナルは手で入力もできるように」)。
+// 手入力ひな形と同じ項目(日付・本文・習慣の○×・関連する目標)を data/journals.json に保存する。
+// 同じ日の記録があれば、その記録の日報欄(dailyReport)の末尾に追記する(ユーザー選択)。分析は後でジャーナル専用ルームで行う。
+// 毎回最新のファイルを読んでから追記するので、他の端末・ルームの記録を消さない(書き込み直前に更新されたら409で中止)。
+function addJournal_(body) {
+  var text = String(body.body || "").trim();
+  if (!text) return json_({ ok: false, error: "invalid", message: "本文が空です" });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date || "")) return json_({ ok: false, error: "invalid", message: "日付が正しくありません" });
+  var habits = (body.habits || []).filter(function (h) { return h && String(h.name || "").trim(); })
+    .map(function (h) { return { name: String(h.name).trim(), done: !!h.done }; });
+  var goalIds = (body.goalIds || []).map(String);
+  try {
+    var f = readFile_(JOURNAL_PATH);
+    var data = f.data;
+    data.entries = data.entries || [];
+    var entry = null;
+    for (var i = 0; i < data.entries.length; i++) {
+      if (String(data.entries[i].date || "").slice(0, 10) === body.date) { entry = data.entries[i]; break; }
+    }
+    var message;
+    if (entry) {
+      entry.dailyReport = entry.dailyReport ? entry.dailyReport + "\n\n" + text : text;
+      entry.habits = entry.habits || [];
+      habits.forEach(function (h) {
+        var found = null;
+        entry.habits.forEach(function (x) { if (x.name === h.name) found = x; });
+        if (found) found.done = h.done; else entry.habits.push(h);
+      });
+      entry.goalIds = entry.goalIds || [];
+      goalIds.forEach(function (g) { if (entry.goalIds.indexOf(g) < 0) entry.goalIds.push(g); });
+      message = "同じ日の記録に追記しました";
+    } else {
+      entry = {
+        id: "j_" + Math.floor(new Date().getTime() / 1000),
+        date: body.date + "T00:00:00+09:00",
+        source: "manual",
+        rawTranscript: null,
+        dailyReport: text,
+        sourceJournalId: null,
+        goalIds: goalIds,
+        habits: habits,
+        analysis: null
+      };
+      data.entries.push(entry);
+      message = "保存しました(分析はジャーナル専用ルームで行います)";
+    }
+    data.updatedAt = new Date().toISOString();
+    writeFile_(data, f.sha, "ジャーナル入力: " + body.date + "(画面から、記録元: 手入力)", JOURNAL_PATH);
+    return json_({ ok: true, message: message, entry: entry });
+  } catch (err) {
+    if (err && err.conflict) return json_({ ok: false, error: "conflict", message: "保存の直前に他から更新されました。もう一度保存してください。" });
+    return json_({ ok: false, error: "failed", message: String(err) });
+  }
+}
+
+// 「いつもやること」一覧の保存(2026-12-29 ユーザー依頼: ジャーナル入力のヘッダーの設定から自由に追加し、保存データにも反映)。
+// profile.json の routineItems だけを書き換え、ほかの項目は最新のファイルのまま残す。
+function saveRoutine_(body) {
+  var seen = {}, items = [];
+  (body.items || []).forEach(function (x) {
+    var t = String(x == null ? "" : x).trim().slice(0, 40);
+    if (t && !seen[t]) { seen[t] = true; items.push(t); }
+  });
+  if (items.length > 50) return json_({ ok: false, error: "invalid", message: "50件までにしてください" });
+  try {
+    var f = readFile_(PROFILE_PATH);
+    f.data.routineItems = items;
+    writeFile_(f.data, f.sha, "いつもやること(routineItems)を更新(画面から)", PROFILE_PATH);
+    return json_({ ok: true, message: "いつもやることを保存しました", items: items });
+  } catch (err) {
+    if (err && err.conflict) return json_({ ok: false, error: "conflict", message: "保存の直前に他から更新されました。もう一度保存してください。" });
+    return json_({ ok: false, error: "failed", message: String(err) });
+  }
+}
+
 function doneTitle_(title) { return DONE_MARK + title + DONE_SUFFIX; }
 
 // 予定名から完了の印を外す(旧形式「✅予定名」にも対応)
@@ -160,30 +240,30 @@ function findTask_(data, id) {
   return null;
 }
 
-function apiUrl_() {
-  return "https://api.github.com/repos/" + (prop_("GITHUB_REPO") || "gurii-gabreh/mirai-journal") + "/contents/" + FILE_PATH;
+function apiUrl_(path) {
+  return "https://api.github.com/repos/" + (prop_("GITHUB_REPO") || "gurii-gabreh/mirai-journal") + "/contents/" + (path || FILE_PATH);
 }
 
 function headers_() {
   return { Authorization: "Bearer " + prop_("GITHUB_TOKEN"), Accept: "application/vnd.github+json" };
 }
 
-function readFile_() {
-  var res = UrlFetchApp.fetch(apiUrl_() + "?ref=main", { method: "get", headers: headers_(), muteHttpExceptions: true });
+function readFile_(path) {
+  var res = UrlFetchApp.fetch(apiUrl_(path) + "?ref=main", { method: "get", headers: headers_(), muteHttpExceptions: true });
   if (res.getResponseCode() !== 200) throw new Error("GitHub読み込み失敗 HTTP " + res.getResponseCode());
   var j = JSON.parse(res.getContentText());
   var text = Utilities.newBlob(Utilities.base64Decode(String(j.content).replace(/\n/g, ""))).getDataAsString("UTF-8");
   return { sha: j.sha, data: JSON.parse(text) };
 }
 
-function writeFile_(data, sha, message) {
+function writeFile_(data, sha, message, path) {
   var payload = {
     message: message,
     content: Utilities.base64Encode(JSON.stringify(data, null, 2) + "\n", Utilities.Charset.UTF_8),
     sha: sha,
     branch: "main"
   };
-  var res = UrlFetchApp.fetch(apiUrl_(), { method: "put", headers: headers_(), contentType: "application/json", payload: JSON.stringify(payload), muteHttpExceptions: true });
+  var res = UrlFetchApp.fetch(apiUrl_(path), { method: "put", headers: headers_(), contentType: "application/json", payload: JSON.stringify(payload), muteHttpExceptions: true });
   var code = res.getResponseCode();
   if (code === 409) { var c = new Error("conflict"); c.conflict = true; throw c; }
   if (code !== 200 && code !== 201) throw new Error("GitHub書き込み失敗 HTTP " + code + " " + res.getContentText().slice(0, 200));

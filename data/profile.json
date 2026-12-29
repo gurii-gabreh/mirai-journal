@@ -72,5 +72,9 @@
     }
   ],
   "weeklyReport": null,
-  "selfAnalysis": null
+  "selfAnalysis": null,
+  "routineItems": [
+    "ジム",
+    "AIアプリ開発"
+  ]
 }
