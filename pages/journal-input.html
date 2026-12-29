@@ -9,7 +9,10 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
   <link rel="stylesheet" href="../css/style.css" />
   <style>
-    .ji-form textarea { min-height: 220px; resize: vertical; line-height: 1.7; }
+    .ji-form textarea { min-height: 90px; resize: vertical; line-height: 1.7; }
+    .tm-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .tm-row .tm-title { flex: 1; min-width: 0; }
+    .tm-row .tm-time { width: 120px; flex-shrink: 0; }
     .habit-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
     .habit-row .h-name { flex: 1; min-width: 0; }
     .habit-row select { width: 72px; flex-shrink: 0; }
@@ -71,10 +74,7 @@
           <div class="card" style="margin-bottom:1rem;">
             <div class="card-header"><h2><i class="ti ti-writing"></i>今日の記録</h2></div>
             <div class="form-group" style="max-width:220px;"><label class="form-label" for="jDate">日付</label><input class="form-input" type="date" id="jDate" required /></div>
-            <div class="form-group"><label class="form-label" for="jBody">本文</label>
-              <textarea class="form-input" id="jBody" required placeholder="今日の出来事・できたこと・できなかったこと・明日の目標など、自由に"></textarea>
-              <p class="form-hint">同じ日に記録(面談・日報)があるときは、その日の記録の日報欄に追記されます。分析(要約・強みなど)は後でジャーナル専用ルームで行います。</p>
-            </div>
+            <p class="form-hint">どれか1つ入れれば保存できます。同じ日に記録(面談・日報)があるときは、その日の日報欄に追記されます。分析は後でジャーナル専用ルームで行います。</p>
           </div>
 
           <div class="card" style="margin-bottom:1rem;">
@@ -82,7 +82,22 @@
             <div id="doneList" class="done-list"><p class="form-hint">読み込み中…</p></div>
             <div id="extraRows"></div>
             <button type="button" class="btn-secondary" id="addDone"><i class="ti ti-plus"></i> ほかにやったことを追加</button>
-            <p class="form-hint" style="margin-top:6px;">チェックした項目は○、チェックしなかった項目は×として記録します。いつもの項目は右上の「設定」で変えられます。</p>
+            <p class="form-hint" style="margin:6px 0 12px;">チェックした項目は○、チェックしなかった項目は×として記録します。いつもの項目は右上の「設定」で変えられます。</p>
+            <label class="form-label" for="jDid">内容(自由に)</label>
+            <textarea class="form-input" id="jDid" placeholder="例: ジムで脚の日。AIアプリのタスク入力を作った"></textarea>
+          </div>
+
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="form-group"><label class="form-label" for="jGood"><i class="ti ti-mood-smile"></i> できたこと</label><textarea class="form-input" id="jGood"></textarea></div>
+            <div class="form-group"><label class="form-label" for="jBad"><i class="ti ti-mood-sad"></i> できなかったこと</label><textarea class="form-input" id="jBad"></textarea></div>
+            <div class="form-group" style="margin-bottom:0;"><label class="form-label" for="jImprove"><i class="ti ti-bulb"></i> 改善点</label><textarea class="form-input" id="jImprove"></textarea></div>
+          </div>
+
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="card-header"><h2><i class="ti ti-calendar-plus"></i>明日やること</h2></div>
+            <div id="tomorrowRows"></div>
+            <button type="button" class="btn-secondary" id="addTomorrow"><i class="ti ti-plus"></i> 行を追加</button>
+            <p class="form-hint" style="margin-top:6px;">保存すると、日付の翌日のタスクとして「タスク入力」とGoogleカレンダーにも登録します。時間が空なら終日の予定になります。</p>
           </div>
 
           <div class="card" style="margin-bottom:1rem;">

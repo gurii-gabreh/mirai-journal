@@ -60,10 +60,10 @@ function doPost(e) {
       var title = String(t.title || "").trim();
       if (!title) return json_({ ok: false, error: "invalid", message: "やることが空です" });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date || "")) return json_({ ok: false, error: "invalid", message: "日付が正しくありません" });
-      if (!/^\d{2}:\d{2}$/.test(t.time || "")) return json_({ ok: false, error: "invalid", message: "時間は必須です" });
+      if (!validTime_(t.time)) return json_({ ok: false, error: "invalid", message: "時間の形が正しくありません" });
       var task = {
         id: "t_" + new Date().getTime(),
-        date: t.date, time: t.time, title: title,
+        date: t.date, time: t.time || "", title: title,
         status: "未完了",
         calendarEventId: null, calendarDoneMarked: false,
         source: "screen",
@@ -87,15 +87,14 @@ function doPost(e) {
       var nt = String(body.title || "").trim();
       if (!nt) return json_({ ok: false, error: "invalid", message: "やることが空です" });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date || "")) return json_({ ok: false, error: "invalid", message: "日付が正しくありません" });
-      if (!/^\d{2}:\d{2}$/.test(body.time || "")) return json_({ ok: false, error: "invalid", message: "時間は必須です" });
-      et.title = nt; et.date = body.date; et.time = body.time;
+      if (!validTime_(body.time)) return json_({ ok: false, error: "invalid", message: "時間の形が正しくありません" });
+      et.title = nt; et.date = body.date; et.time = body.time || "";
       if (et.calendarEventId) {
         var eev = CalendarApp.getEventById(et.calendarEventId);
         if (!eev) { et.calendarEventId = null; et.calendarDoneMarked = false; }
         else {
-          var st = new Date(et.date + "T" + et.time + ":00+09:00");
-          retimed.push([eev, eev.getStartTime(), eev.getEndTime()]);
-          eev.setTime(st, new Date(st.getTime() + EVENT_MINUTES * 60 * 1000));
+          retimed.push(eev.isAllDayEvent() ? [eev, null, null, eev.getAllDayStartDate()] : [eev, eev.getStartTime(), eev.getEndTime()]);
+          setEventTime_(eev, et);
           var oldT = eev.getTitle();
           var newT = et.status === "完了" ? doneTitle_(nt) : nt;
           if (newT !== oldT) { retitled.push([eev, oldT]); eev.setTitle(newT); }
@@ -123,18 +122,32 @@ function doPost(e) {
     // カレンダーだけ変わってJSONに残らない状態を防ぐ
     created.forEach(function (ev) { try { ev.deleteEvent(); } catch (e2) {} });
     retitled.forEach(function (p) { try { p[0].setTitle(p[1]); } catch (e3) {} });
-    retimed.forEach(function (p) { try { p[0].setTime(p[1], p[2]); } catch (e4) {} });
+    retimed.forEach(function (p) { try { if (p[3]) p[0].setAllDayDate(p[3]); else p[0].setTime(p[1], p[2]); } catch (e4) {} });
     if (err && err.conflict) return json_({ ok: false, error: "conflict", message: "保存の直前に他から更新されました。読み込み直してください。" });
     return json_({ ok: false, error: "failed", message: String(err) });
   }
 }
 
+// 時間は空でも可(2026-12-29 ユーザー依頼)。空なら終日の予定(CalendarApp.createAllDayEvent / CalendarEvent.setAllDayDate)。
+function validTime_(t) { return !t || /^([01]\d|2[0-3]):[0-5]\d$/.test(t); }
+
+function setEventTime_(ev, task) {
+  if (!task.time) { ev.setAllDayDate(new Date(task.date + "T00:00:00+09:00")); return; }
+  var st = new Date(task.date + "T" + task.time + ":00+09:00");
+  ev.setTime(st, new Date(st.getTime() + EVENT_MINUTES * 60 * 1000));
+}
+
 function createEvent_(task) {
   // スクリプトのタイムゾーンに頼らず、日本時間(+09:00)を明示して日時を作る
-  var start = new Date(task.date + "T" + task.time + ":00+09:00");
-  var end = new Date(start.getTime() + EVENT_MINUTES * 60 * 1000);
   var title = task.status === "完了" ? doneTitle_(task.title) : task.title;
-  var ev = CalendarApp.getDefaultCalendar().createEvent(title, start, end);
+  var cal = CalendarApp.getDefaultCalendar();
+  var ev;
+  if (!task.time) {
+    ev = cal.createAllDayEvent(title, new Date(task.date + "T00:00:00+09:00"));
+  } else {
+    var start = new Date(task.date + "T" + task.time + ":00+09:00");
+    ev = cal.createEvent(title, start, new Date(start.getTime() + EVENT_MINUTES * 60 * 1000));
+  }
   task.calendarDoneMarked = task.status === "完了";
   return ev;
 }
@@ -156,10 +169,14 @@ function applyMark_(task, retitled) {
 // 毎回最新のファイルを読んでから追記するので、他の端末・ルームの記録を消さない(書き込み直前に更新されたら409で中止)。
 function addJournal_(body) {
   var text = String(body.body || "").trim();
-  if (!text) return json_({ ok: false, error: "invalid", message: "本文が空です" });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date || "")) return json_({ ok: false, error: "invalid", message: "日付が正しくありません" });
   var habits = (body.habits || []).filter(function (h) { return h && String(h.name || "").trim(); })
     .map(function (h) { return { name: String(h.name).trim(), done: !!h.done }; });
+  // 明日やること(2026-12-29): ジャーナルの日付の翌日のタスクとして、タスク入力とカレンダーにも登録する
+  var tomorrow = (body.tomorrowTasks || []).filter(function (t) { return t && String(t.title || "").trim(); })
+    .map(function (t) { return { title: String(t.title).trim().slice(0, 100), time: t.time || "" }; });
+  for (var k = 0; k < tomorrow.length; k++) if (!validTime_(tomorrow[k].time)) return json_({ ok: false, error: "invalid", message: "明日やることの時間の形が正しくありません" });
+  if (!text && !habits.some(function (h) { return h.done; }) && !tomorrow.length) return json_({ ok: false, error: "invalid", message: "どれか1つは入力してください" });
   var goalIds = (body.goalIds || []).map(String);
   try {
     var f = readFile_(JOURNAL_PATH);
@@ -171,7 +188,7 @@ function addJournal_(body) {
     }
     var message;
     if (entry) {
-      entry.dailyReport = entry.dailyReport ? entry.dailyReport + "\n\n" + text : text;
+      if (text) entry.dailyReport = entry.dailyReport ? entry.dailyReport + "\n\n" + text : text;
       entry.habits = entry.habits || [];
       habits.forEach(function (h) {
         var found = null;
@@ -187,7 +204,7 @@ function addJournal_(body) {
         date: body.date + "T00:00:00+09:00",
         source: "manual",
         rawTranscript: null,
-        dailyReport: text,
+        dailyReport: text || null,
         sourceJournalId: null,
         goalIds: goalIds,
         habits: habits,
@@ -198,12 +215,34 @@ function addJournal_(body) {
     }
     data.updatedAt = new Date().toISOString();
     writeFile_(data, f.sha, "ジャーナル入力: " + body.date + "(画面から、記録元: 手入力)", JOURNAL_PATH);
-    return json_({ ok: true, message: message, entry: entry });
   } catch (err) {
     if (err && err.conflict) return json_({ ok: false, error: "conflict", message: "保存の直前に他から更新されました。もう一度保存してください。" });
     return json_({ ok: false, error: "failed", message: String(err) });
   }
+  if (!tomorrow.length) return json_({ ok: true, message: message, entry: entry });
+  // ジャーナルは保存済み。続けて明日やることをタスクに登録(失敗したら作った予定を消し、ジャーナルだけ保存済みと伝える)
+  var nextDay = new Date(Date.parse(body.date + "T00:00:00Z") + 24 * 3600 * 1000).toISOString().slice(0, 10);
+  var created = [];
+  try {
+    var tf = readFile_();
+    tf.data.tasks = tf.data.tasks || [];
+    var base = new Date().getTime();
+    tomorrow.forEach(function (t, i) {
+      var task = { id: "t_" + (base + i), date: nextDay, time: t.time, title: t.title, status: "未完了",
+        calendarEventId: null, calendarDoneMarked: false, source: "journal",
+        createdAt: new Date().toISOString(), completedAt: null };
+      var ev = createEvent_(task); created.push(ev);
+      task.calendarEventId = ev.getId();
+      tf.data.tasks.push(task);
+    });
+    writeFile_(tf.data, tf.sha, "明日やること: ジャーナル入力(" + body.date + ")から" + tomorrow.length + "件を" + nextDay + "に追加", FILE_PATH);
+    return json_({ ok: true, message: message + "。明日やること" + tomorrow.length + "件をタスクとカレンダーに登録しました", entry: entry });
+  } catch (err2) {
+    created.forEach(function (ev) { try { ev.deleteEvent(); } catch (e5) {} });
+    return json_({ ok: false, error: "tasks_failed", message: "ジャーナルは保存しましたが、明日やることのタスク登録に失敗しました(" + (err2 && err2.conflict ? "他から更新されたため" : String(err2)) + ")。タスク入力ページから追加してください。" });
+  }
 }
+
 
 // 「いつもやること」一覧の保存(2026-12-29 ユーザー依頼: ジャーナル入力のヘッダーの設定から自由に追加し、保存データにも反映)。
 // profile.json の routineItems だけを書き換え、ほかの項目は最新のファイルのまま残す。

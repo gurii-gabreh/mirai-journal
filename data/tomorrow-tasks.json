@@ -3,12 +3,12 @@
   "taskSchema": {
     "id": "一意のID(t_<unixミリ秒>、ルーム追加はt_room_<unixミリ秒>)",
     "date": "やる日(YYYY-MM-DD)",
-    "time": "開始時間(HH:MM、必須)。カレンダーには1時間の予定として登録",
+    "time": "開始時間(HH:MM)。空文字なら終日(2026-12-29に任意へ変更)。カレンダーには時間ありは1時間の予定、時間なしは終日の予定として登録",
     "title": "やること",
     "status": "\"未完了\"または\"完了\"",
     "calendarEventId": "Googleカレンダー予定のiCalUID(CalendarEvent.getId())。未登録ならnull",
     "calendarDoneMarked": "カレンダーの予定名の頭に✅が付いているか(true/false)。statusと食い違うときは「カレンダーに更新」で反映",
-    "source": "\"screen\"(画面)または\"room\"(ジャーナル専用ルーム)",
+    "source": "\"screen\"(タスク入力画面)・\"room\"(ジャーナル専用ルーム)・\"journal\"(ジャーナル入力の「明日やること」、2026-12-29追加)",
     "createdAt": "追加日時(ISO8601)",
     "completedAt": "完了日時(ISO8601)、未完了ならnull"
   },
