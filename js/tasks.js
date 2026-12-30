@@ -134,8 +134,10 @@ function showView(view, day) {
   window.scrollTo(0, 0);
 }
 
+// 戻り値: GASに接続できたらtrue(2026-12-30: 「この端末に記憶」の結果表示に使う)
 async function load() {
   showMsg("");
+  let connected = false;
   try {
     if (gasUrl()) {
       const r = await fetch(gasUrl() + "?action=list", { cache: "no-store" });
@@ -143,6 +145,7 @@ async function load() {
       if (!j.ok) throw new Error(j.message || j.error);
       Tasks.sha = j.sha;
       Tasks.tasks = (j.data && j.data.tasks) || [];
+      connected = true;
       if (!passphrase()) showMsg("保存するには、下の「接続の設定」で合言葉を記憶してください。", "info");
     } else {
       const r = await fetch(Tasks.RAW_URL, { cache: "no-store" });
@@ -157,6 +160,7 @@ async function load() {
     showMsg("読み込みに失敗しました: " + e.message, "error");
   }
   render();
+  return connected;
 }
 
 async function send(body) {
@@ -242,15 +246,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("syncBtn").addEventListener("click", () => send({ action: "syncCalendar" }));
   document.getElementById("reloadBtn").addEventListener("click", load);
-  document.getElementById("saveSetup").addEventListener("click", () => {
+  document.getElementById("saveSetup").addEventListener("click", async () => {
     store(Tasks.KEY_URL, document.getElementById("sUrl").value.trim());
     store(Tasks.KEY_PASS, document.getElementById("sPass").value);
-    load();
+    showMsg("接続を確認しています…", "info");
+    const ok = await load();
+    if (!gasUrl()) showMsg("GASのURLが空です。URLを入れてから「この端末に記憶」を押してください。", "error");
+    else if (ok && passphrase()) showMsg("この端末に記憶しました(GASに接続OK)。合言葉が正しいかは、最初の保存のときに確かめます。", "success");
+    else if (ok) showMsg("GASに接続できました。保存するには合言葉も入れて記憶してください。", "info");
+    else showMsg("記憶しましたが、GASに接続できませんでした。URL(/exec で終わるもの)を確認してください。", "error");
+    window.scrollTo(0, 0);
   });
-  document.getElementById("clearSetup").addEventListener("click", () => {
+  document.getElementById("clearSetup").addEventListener("click", async () => {
     store(Tasks.KEY_URL, null); store(Tasks.KEY_PASS, null);
     document.getElementById("sUrl").value = ""; document.getElementById("sPass").value = "";
-    load();
+    await load();
+    showMsg("この端末の記憶を消しました。", "info");
   });
 
   load();

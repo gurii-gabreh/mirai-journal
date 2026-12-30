@@ -63,3 +63,12 @@ Apps Script公式の手順(Properties Service)より: 左の「プロジェク�
   `curl -sL --data '{"action":"syncCalendar"}' <GASのURL>` → `"ok":true` を確かめ、返答で「アプリとカレンダーに反映しました」と伝える。
   (`-X POST` は付けない。付けると転送先でもPOSTのままになり、応答が読めない。2026-12-30に確認)
 - GASのURL: https://script.google.com/macros/s/AKfycbwqkzLRNtuMERN1X-Hc0337Iyz5Jbxi64M_SCmnM7vaQaBibeHZyTHiL_3xkd4AQWU/exec(2026-12-29デプロイ)
+
+## カレンダー側で予定を削除したとき(2026-12-30)
+- 実際の確認で、Googleカレンダー側で削除した予定も、GASの `CalendarApp.getEventById` では取れてしまうことが分かった(確認機能 `?action=calendarCheck` の結果)。
+- そのためGASは、予定を触る前に、その日の前後の予定一覧(`Calendar.getEvents`)に入っているかで「本当にあるか」を確かめる。無ければ削除されたと判断し、保存・編集・完了・「カレンダーに更新」のときに作り直す。
+
+## 確認用の機能と自動テスト(2026-12-30)
+- 確認: `<GASのURL>?action=calendarCheck`(合言葉不要・読み取りのみ)。既定カレンダー(メールは一部伏せる)と、各タスクの予定が本当にあるか(`found`)・予定名・日時を返す。
+- 本物のカレンダーでの自動テスト: `curl -sL --data '{"action":"selfTest","testKey":"<TEST_KEY>"}' <GASのURL>`。7日後の23:00に「【テスト】Mirai Journal 自動テスト」を作り、時間変更・終日・✅・削除の見分けを確かめて、最後に必ず消す。GitHubのデータは触らない。
+- `TEST_KEY` はGASのスクリプトプロパティに置く(テストしか実行できない鍵。合言葉とは別)。
