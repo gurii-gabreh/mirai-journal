@@ -45,6 +45,10 @@
     .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .edit-btn, .row-actions button { padding: 6px 10px; font-size: 12px; }
     tr.editing .form-input { padding: 6px 8px; }
+    .flt { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 10px; }
+    .flt-btn { background: var(--bg-base); border: none; padding: 7px 14px; font-size: 13px; cursor: pointer; font-family: var(--font-main); color: var(--text-secondary); }
+    .flt-btn + .flt-btn { border-left: 1px solid var(--border-strong); }
+    .flt-btn.active { background: var(--accent-blue); color: #fff; font-weight: 600; }
     .setup summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); }
     @media (max-width: 640px) {
       .task-form { grid-template-columns: 1fr 1fr; }
@@ -126,6 +130,19 @@
                 <p class="form-hint">合言葉はこの端末のブラウザにだけ保存され、GitHubには保存されません。</p>
               </div>
             </details>
+          </div>
+          <!-- タスク一覧(2026-12-30 ユーザー依頼: カレンダー画面の一番下、完了/完了以外/全部の切り替え) -->
+          <div class="card" style="margin-top:1rem;">
+            <div class="card-header"><h2><i class="ti ti-list-details"></i>タスク一覧</h2></div>
+            <div class="flt" role="group" aria-label="表示の切り替え">
+              <button type="button" class="flt-btn" data-f="open">完了以外</button>
+              <button type="button" class="flt-btn" data-f="done">完了</button>
+              <button type="button" class="flt-btn" data-f="all">全部</button>
+            </div>
+            <table class="task-table">
+              <thead><tr><th>日付</th><th>やること</th><th>時間</th><th>状態</th><th>カレンダー</th><th></th></tr></thead>
+              <tbody id="allRows"></tbody>
+            </table>
           </div>
         </div>
 

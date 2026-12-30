@@ -19,7 +19,9 @@ const Tasks = {
   calYear: null,
   calMonth: null,    // 0〜11
   editing: null,     // 編集中のタスクid(2026-12-29: やること・日付・時間を編集可)
+  filter: "open",    // タスク一覧の表示: "open"(完了以外)/"done"(完了)/"all"(全部)。2026-12-30追加、端末に記憶
 };
+const KEY_FILTER = "miraiJournal.taskFilter";
 
 function store(k, v) {
   try {
@@ -59,15 +61,8 @@ function calBadge(t) {
   return `<span class="cal cal-ok">${t.status === "完了" ? "✅反映済み" : "登録済み"}</span>`;
 }
 
-function render() {
-  const rows = document.getElementById("taskRows");
-  renderCalendar();
-  const list = Tasks.tasks.filter((t) => t.date === Tasks.day).sort((a, b) => (a.time || "").localeCompare(b.time || "")); // 時間なし(終日)が一番上
-  if (!list.length) {
-    rows.innerHTML = `<tr><td colspan="6">この日のタスクはまだありません。上の欄から追加してください。</td></tr>`;
-  } else {
-    const canWrite = !!(gasUrl() && passphrase() && Tasks.sha);
-    rows.innerHTML = list.map((t) => t.id === Tasks.editing && canWrite ? `
+function rowHtml(t, canWrite) {
+  return t.id === Tasks.editing && canWrite ? `
       <tr class="editing" data-id="${escHtml(t.id)}">
         <td data-label="日付"><input class="form-input e-date" type="date" value="${escHtml(t.date)}" required /></td>
         <td data-label="やること"><input class="form-input e-title" type="text" maxlength="100" value="${escHtml(t.title)}" required /></td>
@@ -83,11 +78,28 @@ function render() {
         <td data-label="状態"><label class="done-label"><input type="checkbox" class="done-check" ${t.status === "完了" ? "checked" : ""} ${canWrite ? "" : "disabled"} /><span>${t.status === "完了" ? "完了" : "未完了"}</span></label></td>
         <td data-label="カレンダー">${calBadge(t)}</td>
         <td data-label="操作"><button type="button" class="btn-secondary edit-btn" ${canWrite ? "" : "disabled"}><i class="ti ti-pencil"></i> 編集</button></td>
-      </tr>`).join("");
-  }
-  const writable = !!(gasUrl() && passphrase() && Tasks.sha);
-  document.getElementById("addBtn").disabled = !writable || Tasks.busy;
-  document.getElementById("syncBtn").disabled = !writable || Tasks.busy;
+      </tr>`;
+}
+
+function render() {
+  const rows = document.getElementById("taskRows");
+  renderCalendar();
+  const canWrite = !!(gasUrl() && passphrase() && Tasks.sha);
+  const list = Tasks.tasks.filter((t) => t.date === Tasks.day).sort((a, b) => (a.time || "").localeCompare(b.time || "")); // 時間なし(終日)が一番上
+  rows.innerHTML = list.length
+    ? list.map((t) => rowHtml(t, canWrite)).join("")
+    : `<tr><td colspan="6">この日のタスクはまだありません。上の欄から追加してください。</td></tr>`;
+  // タスク一覧(カレンダー画面の一番下)
+  const f = Tasks.filter;
+  const all = Tasks.tasks
+    .filter((t) => f === "all" || (f === "done" ? t.status === "完了" : t.status !== "完了"))
+    .sort((a, b) => (a.date + " " + (a.time || "")).localeCompare(b.date + " " + (b.time || "")));
+  document.getElementById("allRows").innerHTML = all.length
+    ? all.map((t) => rowHtml(t, canWrite)).join("")
+    : `<tr><td colspan="6">${f === "done" ? "完了したタスクはありません。" : f === "open" ? "完了以外のタスクはありません。" : "タスクはまだありません。"}</td></tr>`;
+  document.querySelectorAll(".flt-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.f === f));
+  document.getElementById("addBtn").disabled = !canWrite || Tasks.busy;
+  document.getElementById("syncBtn").disabled = !canWrite || Tasks.busy;
 }
 
 function jstToday() {
@@ -223,7 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (j && j.ok) { document.getElementById("fTitle").value = ""; document.getElementById("fTime").value = ""; }
   });
 
-  document.getElementById("taskRows").addEventListener("click", async (e) => {
+  const onRowClick = async (e) => {
     const tr = e.target.closest("tr");
     if (!tr) return;
     if (e.target.closest(".edit-btn")) { Tasks.editing = tr.dataset.id; render(); return; }
@@ -236,13 +248,24 @@ document.addEventListener("DOMContentLoaded", () => {
       const j = await send({ action: "edit", id: tr.dataset.id, title, date, time });
       if (j && j.ok) { Tasks.editing = null; render(); }
     }
-  });
-
-  document.getElementById("taskRows").addEventListener("change", (e) => {
+  };
+  const onRowChange = (e) => {
     if (!e.target.classList.contains("done-check")) return;
     const id = e.target.closest("tr").dataset.id;
     send({ action: "setStatus", id, done: e.target.checked });
+  };
+  // 入力画面の表と、カレンダー画面のタスク一覧で同じ操作(チェック・編集)ができる
+  ["taskRows", "allRows"].forEach((tid) => {
+    document.getElementById(tid).addEventListener("click", onRowClick);
+    document.getElementById(tid).addEventListener("change", onRowChange);
   });
+  // タスク一覧の切り替え(完了以外/完了/全部)。最後に選んだものを端末に記憶
+  try { const f = localStorage.getItem(KEY_FILTER); if (["open", "done", "all"].includes(f)) Tasks.filter = f; } catch (e) {}
+  document.querySelectorAll(".flt-btn").forEach((btn) => btn.addEventListener("click", () => {
+    Tasks.filter = btn.dataset.f;
+    try { localStorage.setItem(KEY_FILTER, Tasks.filter); } catch (e) {}
+    render();
+  }));
 
   document.getElementById("syncBtn").addEventListener("click", () => send({ action: "syncCalendar" }));
   document.getElementById("reloadBtn").addEventListener("click", load);
