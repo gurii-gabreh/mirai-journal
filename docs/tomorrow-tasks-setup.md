@@ -60,5 +60,6 @@ Apps Script公式の手順(Properties Service)より: 左の「プロジェク�
 - 「〇〇終わった」→ 該当の`status`を"完了"、`completedAt`を記録。該当が複数・無いときは聞く。
 - JSONをPythonで確認してからmainへcommit・push。
 - pushの直後に、GASの同期を呼んでカレンダーへ反映する(合言葉不要。GASのURLは公開してよい値):
-  `curl -sL -X POST --data '{"action":"syncCalendar"}' <GASのURL>` → `"ok":true` を確かめ、返答で「アプリとカレンダーに反映しました」と伝える。
+  `curl -sL --data '{"action":"syncCalendar"}' <GASのURL>` → `"ok":true` を確かめ、返答で「アプリとカレンダーに反映しました」と伝える。
+  (`-X POST` は付けない。付けると転送先でもPOSTのままになり、応答が読めない。2026-12-30に確認)
 - GASのURL: https://script.google.com/macros/s/AKfycbwqkzLRNtuMERN1X-Hc0337Iyz5Jbxi64M_SCmnM7vaQaBibeHZyTHiL_3xkd4AQWU/exec(2026-12-29デプロイ)
