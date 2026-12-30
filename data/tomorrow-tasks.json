@@ -30,12 +30,12 @@
       "date": "2026-12-31",
       "time": "13:00",
       "title": "ジム",
-      "status": "未完了",
+      "status": "完了",
       "calendarEventId": "h1fftm5fj7irp49uunkec9hj5c@google.com",
-      "calendarDoneMarked": false,
+      "calendarDoneMarked": true,
       "source": "room",
       "createdAt": "2026-12-29T09:09:47.509Z",
-      "completedAt": null
+      "completedAt": "2026-12-30T08:55:31.887Z"
     }
   ]
 }
