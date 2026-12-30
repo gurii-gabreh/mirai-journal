@@ -36,12 +36,15 @@
       "date": "2026-12-31",
       "time": "",
       "title": "ジム",
-      "status": "未完了",
-      "calendarEventId": "h1fftm5fj7irp49uunkec9hj5c@google.com",
+      "status": "削除",
+      "calendarEventId": null,
       "calendarDoneMarked": false,
       "source": "room",
       "createdAt": "2026-12-29T09:09:47.509Z",
-      "completedAt": null
+      "completedAt": null,
+      "statusBeforeDelete": "未完了",
+      "deletedBy": "calendar",
+      "deletedAt": "2026-12-30T12:35:16.614Z"
     }
   ]
 }
