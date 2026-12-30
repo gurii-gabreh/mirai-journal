@@ -78,6 +78,7 @@
         <a href="journal.html" class="nav-item"><i class="ti ti-pencil"></i><span>ジャーナル一覧</span></a>
         <a href="journal-input.html" class="nav-item"><i class="ti ti-writing"></i><span>ジャーナル入力</span></a>
         <a href="tasks.html" class="nav-item active"><i class="ti ti-checklist"></i><span>タスク入力</span></a>
+        <a href="routine-stats.html" class="nav-item"><i class="ti ti-chart-bar"></i><span>ルーティン集計</span></a>
         <a href="goals.html" class="nav-item"><i class="ti ti-target"></i><span>目標一覧</span></a>
         <a href="analysis.html" class="nav-item"><i class="ti ti-chart-radar"></i><span>自己分析</span></a>
         <a href="trends.html" class="nav-item"><i class="ti ti-world-search"></i><span>トレンド記録</span></a>
@@ -92,6 +93,7 @@
       <header class="top-header">
         <button class="menu-toggle" id="menuToggle"><i class="ti ti-menu-2"></i></button>
         <div class="header-title"><h1>タスク入力</h1></div>
+        <button type="button" class="header-settings" id="settingsBtn"><i class="ti ti-settings"></i> 設定</button>
       </header>
 
       <div class="content-body">
@@ -154,6 +156,12 @@
           </div>
 
           <div class="card" style="margin-bottom:1rem;">
+            <div class="card-header"><h2><i class="ti ti-repeat"></i>ルーティン</h2></div>
+            <div id="routineChecks" class="done-list"><p class="form-hint">読み込み中…</p></div>
+            <p class="form-hint">毎日の決まった項目です。チェックするとすぐ記録され、ジャーナル入力の「今日やったこと」にも反映されます。項目は右上の「設定」で変えられます。</p>
+          </div>
+
+          <div class="card" style="margin-bottom:1rem;">
             <div class="card-header"><h2><i class="ti ti-plus"></i>やることを追加</h2></div>
             <form id="taskForm" class="task-form" autocomplete="off">
               <div class="form-group"><label class="form-label" for="fDate">日付</label><input class="form-input" type="date" id="fDate" required readonly /></div>
@@ -175,6 +183,7 @@
       </div>
     </main>
   </div>
+  <script src="../js/routine.js"></script>
   <script src="../js/tasks.js"></script>
 </body>
 </html>

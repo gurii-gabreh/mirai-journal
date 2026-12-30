@@ -310,3 +310,18 @@ button { cursor: pointer; font-family: var(--font-main); }
   .metrics-grid { grid-template-columns: repeat(2, 1fr); }
   .header-cta span { display: none; }
 }
+
+/* ===== ルーティン(設定モーダル・チェック欄)。2026-12-30、タスク入力・ジャーナル入力で共通 ===== */
+.header-settings { margin-left: auto; padding: 7px 12px; background: var(--bg-base); border: 1px solid var(--border-strong); color: var(--text-primary); border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; font-family: var(--font-main); }
+.modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+.modal-back[hidden] { display: none; }
+.modal-box { background: var(--bg-card, #fff); border-radius: 12px; padding: 18px; width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; }
+.routine-list { list-style: none; }
+.routine-list li { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.rt-add-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.rt-add-row input { flex: 1; min-width: 0; }
+.rt-add-row button { white-space: nowrap; flex-shrink: 0; }
+.rt-actions { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+.done-list { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; }
+.r-item { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.r-item input { width: 18px; height: 18px; }

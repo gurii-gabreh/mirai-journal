@@ -133,6 +133,22 @@ function moveMonth(delta) {
   renderCalendar();
 }
 
+// ルーティンのチェック欄(2026-12-30): その日の記録を表示し、チェックするとすぐ記録(ジャーナル入力と共通の記録)
+function renderRoutine() {
+  const el = document.getElementById("routineChecks");
+  if (!el) return;
+  const day = Routine.dayOf(Tasks.day);
+  const canWrite = !!(gasUrl() && passphrase());
+  el.innerHTML = Routine.items.length
+    ? Routine.items.map((n) => `<label class="r-item"><input type="checkbox" class="rt-check" value="${escHtml(n)}" ${day[n] ? "checked" : ""} ${canWrite ? "" : "disabled"} />${escHtml(n)}</label>`).join("")
+    : `<p class="form-hint">ルーティンは未設定です(右上の「設定」で追加できます)。</p>`;
+}
+
+async function loadRoutine() {
+  try { await Routine.load(); } catch (e) { showMsg("ルーティンを読み込めませんでした: " + e.message, "error"); }
+  renderRoutine();
+}
+
 function showView(view, day) {
   Tasks.view = view;
   if (day) {
@@ -140,6 +156,7 @@ function showView(view, day) {
     document.getElementById("fDate").value = day;
     document.getElementById("dayTitle").textContent = formatDay(day);
   }
+  renderRoutine();
   document.getElementById("calView").hidden = view !== "cal";
   document.getElementById("dayView").hidden = view !== "day";
   render();
@@ -220,6 +237,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (b) showView("day", b.dataset.date);
   });
   document.getElementById("backBtn").addEventListener("click", () => { Tasks.editing = null; showView("cal"); });
+  // ルーティン: ヘッダーの「設定」(共通のモーダル)と、入力画面のチェック
+  Routine.initModal(renderRoutine, showMsg);
+  document.getElementById("routineChecks").addEventListener("change", async (e) => {
+    if (!e.target.classList.contains("rt-check")) return;
+    const c = e.target; c.disabled = true;
+    try {
+      const j = await Routine.setCheck(Tasks.day, c.value, c.checked);
+      showMsg(j.message || "記録しました", "success");
+    } catch (err) {
+      c.checked = !c.checked;
+      showMsg("記録できませんでした: " + err.message, "error");
+    } finally { c.disabled = false; }
+  });
   document.getElementById("sUrl").value = gasUrl();
   document.getElementById("sPass").value = passphrase();
 
@@ -288,4 +318,5 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   load();
+  loadRoutine();
 });

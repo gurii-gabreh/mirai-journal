@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ルーティン集計 — Mirai Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    /* ルーティン集計(2026-12-30)。1系列なので単色(サイトのアクセント青)・凡例なし・値は棒の横に直接表示 */
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 1rem; }
+    .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
+    .per-btn { background: var(--bg-base); border: none; padding: 7px 16px; font-size: 13px; cursor: pointer; font-family: var(--font-main); color: var(--text-secondary); }
+    .per-btn + .per-btn { border-left: 1px solid var(--border-strong); }
+    .per-btn.active { background: var(--accent-blue); color: #fff; font-weight: 600; }
+    .nav-btn { background: var(--bg-base); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 6px 12px; cursor: pointer; font-size: 14px; color: var(--text-primary); }
+    #periodLabel { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .rate-row { display: grid; grid-template-columns: minmax(70px, 140px) 1fr auto; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; }
+    .rate-name { color: var(--text-primary); overflow-wrap: anywhere; }
+    .rate-track { height: 14px; background: transparent; border-left: 1px solid var(--border-strong); position: relative; }
+    .rate-fill { height: 100%; background: var(--accent-blue); border-radius: 0 4px 4px 0; min-width: 0; }
+    .rate-val { color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .day-chart { display: flex; align-items: flex-end; gap: 2px; height: 160px; border-bottom: 1px solid var(--border-strong); padding-top: 8px; position: relative; }
+    .day-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: default; }
+    .day-bar { width: 70%; max-width: 28px; background: var(--accent-blue); border-radius: 4px 4px 0 0; }
+    .day-bar.zero { background: transparent; }
+    .day-col.future .day-bar { background: transparent; }
+    .day-axis { display: flex; gap: 2px; margin-top: 4px; }
+    .day-axis span { flex: 1; min-width: 0; text-align: center; font-size: 10px; color: var(--text-muted); }
+    .chart-note { font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+    .tip { position: fixed; z-index: 2000; background: #1f2937; color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 6px; pointer-events: none; white-space: pre-line; max-width: 240px; }
+    .tip[hidden] { display: none; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .data-table th, .data-table td { border-bottom: 1px solid var(--border); padding: 6px 4px; text-align: center; }
+    .data-table th:first-child, .data-table td:first-child { text-align: left; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    .link-btn { background: none; border: none; color: var(--accent-blue); cursor: pointer; font-size: 13px; padding: 0; font-family: var(--font-main); }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon"><i class="ti ti-compass"></i></span>
+          <span class="logo-text">Mirai<br><em>Journal</em></span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">メイン</div>
+        <a href="../index.html" class="nav-item"><i class="ti ti-layout-dashboard"></i><span>ダッシュボード</span></a>
+        <a href="journal.html" class="nav-item"><i class="ti ti-pencil"></i><span>ジャーナル一覧</span></a>
+        <a href="journal-input.html" class="nav-item"><i class="ti ti-writing"></i><span>ジャーナル入力</span></a>
+        <a href="tasks.html" class="nav-item"><i class="ti ti-checklist"></i><span>タスク入力</span></a>
+        <a href="routine-stats.html" class="nav-item active"><i class="ti ti-chart-bar"></i><span>ルーティン集計</span></a>
+        <a href="goals.html" class="nav-item"><i class="ti ti-target"></i><span>目標一覧</span></a>
+        <a href="analysis.html" class="nav-item"><i class="ti ti-chart-radar"></i><span>自己分析</span></a>
+        <a href="trends.html" class="nav-item"><i class="ti ti-world-search"></i><span>トレンド記録</span></a>
+        <a href="career.html" class="nav-item"><i class="ti ti-rocket"></i><span>キャリア候補</span></a>
+        <a href="weekly.html" class="nav-item"><i class="ti ti-calendar-stats"></i><span>週次レポート</span></a>
+        <div class="nav-section-label">このアプリ</div>
+        <a href="settings.html" class="nav-item"><i class="ti ti-info-circle"></i><span>このアプリについて</span></a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <button class="menu-toggle" id="menuToggle"><i class="ti ti-menu-2"></i></button>
+        <div class="header-title"><h1>ルーティン集計</h1></div>
+      </header>
+
+      <div class="content-body">
+        <div id="msg"></div>
+        <div class="stats-bar">
+          <div class="seg" role="group" aria-label="集計の単位">
+            <button type="button" class="per-btn" data-p="week">週</button>
+            <button type="button" class="per-btn" data-p="month">月</button>
+          </div>
+          <button type="button" class="nav-btn" id="prevBtn" aria-label="前へ">‹</button>
+          <span id="periodLabel"></span>
+          <button type="button" class="nav-btn" id="nextBtn" aria-label="次へ">›</button>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-header"><h2><i class="ti ti-chart-bar"></i>ルーティンごとの達成率</h2></div>
+          <div id="rateChart"></div>
+          <p class="chart-note" id="rateNote"></p>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-header"><h2><i class="ti ti-chart-histogram"></i>日ごとの達成数</h2></div>
+          <div class="day-chart" id="dayChart" aria-label="日ごとの達成数のグラフ"></div>
+          <div class="day-axis" id="dayAxis"></div>
+          <p class="chart-note" id="dayNote"></p>
+        </div>
+
+        <div class="card">
+          <button type="button" class="link-btn" id="tableToggle"><i class="ti ti-table"></i> 表で見る</button>
+          <div class="table-wrap" id="tableWrap" hidden>
+            <table class="data-table" id="dataTable"></table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="tip" id="tip" hidden></div>
+  <script src="../js/routine.js"></script>
+  <script src="../js/routine-stats.js"></script>
+</body>
+</html>

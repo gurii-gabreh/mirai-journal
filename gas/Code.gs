@@ -11,13 +11,15 @@
 
 var FILE_PATH = "data/tomorrow-tasks.json";
 var JOURNAL_PATH = "data/journals.json";   // ジャーナル入力(2026-12-29追加)
-var PROFILE_PATH = "data/profile.json";    // いつもやること(routineItems、2026-12-29追加)
+var PROFILE_PATH = "data/profile.json";    // ルーティン一覧(routineItems、2026-12-29追加)
+var ROUTINE_LOG_PATH = "data/routine-log.json";  // ルーティンの毎日の○×(2026-12-30追加)
 var EVENT_MINUTES = 60;   // 予定の長さ(1時間)
 var DONE_MARK = "✅";        // 完了時の予定名: ✅ + 予定名 + →完了(2026-12-29 ユーザー指定)
 var DONE_SUFFIX = "→完了";
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === "calendarCheck") return calendarCheck_();
+  if (e && e.parameter && e.parameter.action === "routine") return routineGet_();
   try {
     var f = readFile_();
     return json_({ ok: true, sha: f.sha, data: f.data });
@@ -43,6 +45,7 @@ function doPost(e) {
 
   if (body.action === "addJournal") return addJournal_(body);
   if (body.action === "saveRoutine") return saveRoutine_(body);
+  if (body.action === "setRoutine") return setRoutine_(body);
 
   var f;
   try { f = readFile_(); } catch (err) { return json_({ ok: false, error: "read_failed", message: String(err) }); }
@@ -225,6 +228,12 @@ function addJournal_(body) {
     if (err && err.conflict) return json_({ ok: false, error: "conflict", message: "保存の直前に他から更新されました。もう一度保存してください。" });
     return json_({ ok: false, error: "failed", message: String(err) });
   }
+  // 今日やったこと(habits)をルーティンの記録にも反映(タスク入力と連動、2026-12-30)
+  var logNote = "";
+  if (habits.length) {
+    try { mergeRoutineLog_(body.date, habits); } catch (e6) { logNote = "(ルーティンの記録への反映に失敗: " + String(e6) + ")"; }
+  }
+  message += logNote;
   if (!tomorrow.length) return json_({ ok: true, message: message, entry: entry });
   // ジャーナルは保存済み。続けて明日やることをタスクに登録(失敗したら作った予定を消し、ジャーナルだけ保存済みと伝える)
   var nextDay = new Date(Date.parse(body.date + "T00:00:00Z") + 24 * 3600 * 1000).toISOString().slice(0, 10);
@@ -262,8 +271,8 @@ function saveRoutine_(body) {
   try {
     var f = readFile_(PROFILE_PATH);
     f.data.routineItems = items;
-    writeFile_(f.data, f.sha, "いつもやること(routineItems)を更新(画面から)", PROFILE_PATH);
-    return json_({ ok: true, message: "いつもやることを保存しました", items: items });
+    writeFile_(f.data, f.sha, "ルーティン(routineItems)を更新(画面から)", PROFILE_PATH);
+    return json_({ ok: true, message: "ルーティンを保存しました", items: items });
   } catch (err) {
     if (err && err.conflict) return json_({ ok: false, error: "conflict", message: "保存の直前に他から更新されました。もう一度保存してください。" });
     return json_({ ok: false, error: "failed", message: String(err) });
@@ -350,6 +359,41 @@ function selfTest_(body) {
     if (ev) { try { ev.deleteEvent(); } catch (e2) {} }
   }
   return json_({ ok: results.every(function (r) { return r.ok; }), results: results });
+}
+
+// ルーティンの記録(2026-12-30 ユーザー依頼: タスク入力でもチェック、ジャーナルと両方向で連動、週・月で集計)。
+// 記録は data/routine-log.json の days[日付][名前] = true/false の1か所にまとめる。毎回最新を読んでから書く。
+function mergeRoutineLog_(date, list) {
+  var f = readFile_(ROUTINE_LOG_PATH);
+  f.data.days = f.data.days || {};
+  var day = f.data.days[date] || {};
+  list.forEach(function (h) { day[h.name] = !!h.done; });
+  f.data.days[date] = day;
+  writeFile_(f.data, f.sha, "ルーティン: " + date + " " + list.map(function (h) { return h.name + (h.done ? "○" : "×"); }).join(" "), ROUTINE_LOG_PATH);
+  return day;
+}
+
+function setRoutine_(body) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date || "")) return json_({ ok: false, error: "invalid", message: "日付が正しくありません" });
+  var name = String(body.name || "").trim();
+  if (!name) return json_({ ok: false, error: "invalid", message: "ルーティン名が空です" });
+  try {
+    var day = mergeRoutineLog_(body.date, [{ name: name, done: !!body.done }]);
+    return json_({ ok: true, message: name + "を" + (body.done ? "○" : "×") + "にしました", date: body.date, day: day });
+  } catch (err) {
+    if (err && err.conflict) return json_({ ok: false, error: "conflict", message: "保存の直前に他から更新されました。もう一度チェックしてください。" });
+    return json_({ ok: false, error: "failed", message: String(err) });
+  }
+}
+
+// ルーティン一覧と記録をまとめて返す(読み取りのみ、合言葉不要。中身は公開リポジトリと同じ)
+function routineGet_() {
+  try {
+    var p = readFile_(PROFILE_PATH), l = readFile_(ROUTINE_LOG_PATH);
+    return json_({ ok: true, items: p.data.routineItems || [], days: l.data.days || {} });
+  } catch (err) {
+    return json_({ ok: false, error: "read_failed", message: String(err) });
+  }
 }
 
 function doneTitle_(title) { return DONE_MARK + title + DONE_SUFFIX; }
