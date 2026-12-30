@@ -17,6 +17,7 @@ var DONE_MARK = "✅";        // 完了時の予定名: ✅ + 予定名 + →完
 var DONE_SUFFIX = "→完了";
 
 function doGet(e) {
+  if (e && e.parameter && e.parameter.action === "calendarCheck") return calendarCheck_();
   try {
     var f = readFile_();
     return json_({ ok: true, sha: f.sha, data: f.data });
@@ -261,6 +262,33 @@ function saveRoutine_(body) {
   } catch (err) {
     if (err && err.conflict) return json_({ ok: false, error: "conflict", message: "保存の直前に他から更新されました。もう一度保存してください。" });
     return json_({ ok: false, error: "failed", message: String(err) });
+  }
+}
+
+// 確認用の読み取り(2026-12-30 ユーザー依頼「Bやって」: カレンダーに予定が見えない原因調査)。
+// 既定のカレンダー(GASを公開したアカウント)の情報と、各タスクの予定が見つかるか・予定名・日時を返す。何も書き換えない。
+// メールアドレスは一部を伏せる(このURLは合言葉なしで読めるため)。タスク以外の予定の中身は返さない。
+function calendarCheck_() {
+  try {
+    var cal = CalendarApp.getDefaultCalendar();
+    var id = String(cal.getId());
+    var masked = id.replace(/^(.{2})[^@]*(@.*)$/, "$1***$2");
+    var info = { id: masked, timeZone: cal.getTimeZone(), hidden: cal.isHidden(), selected: cal.isSelected() };
+    var f = readFile_();
+    var tasks = (f.data.tasks || []).map(function (t) {
+      var r = { id: t.id, title: t.title, date: t.date, time: t.time, status: t.status, calendarEventId: t.calendarEventId, found: false };
+      if (!t.calendarEventId) return r;
+      var ev = CalendarApp.getEventById(t.calendarEventId);
+      if (!ev) return r;
+      r.found = true;
+      r.eventTitle = ev.getTitle();
+      r.allDay = ev.isAllDayEvent();
+      r.eventStart = (r.allDay ? ev.getAllDayStartDate() : ev.getStartTime()).toISOString();
+      return r;
+    });
+    return json_({ ok: true, calendar: info, tasks: tasks });
+  } catch (err) {
+    return json_({ ok: false, error: "check_failed", message: String(err) });
   }
 }
 
