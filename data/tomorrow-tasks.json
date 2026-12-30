@@ -5,12 +5,15 @@
     "date": "やる日(YYYY-MM-DD)",
     "time": "開始時間(HH:MM)。空文字なら終日(2026-12-29に任意へ変更)。カレンダーには時間ありは1時間の予定、時間なしは終日の予定として登録",
     "title": "やること",
-    "status": "\"未完了\"または\"完了\"",
+    "status": "\"未完了\"・\"完了\"・\"削除\"(2026-12-30追加: カレンダー側で予定を削除した、またはアプリ/ルームで削除した。データは残し、一覧の「削除」から元に戻せる)",
     "calendarEventId": "Googleカレンダー予定のiCalUID(CalendarEvent.getId())。未登録ならnull",
     "calendarDoneMarked": "カレンダーの予定名の頭に✅が付いているか(true/false)。statusと食い違うときは「カレンダーに更新」で反映",
     "source": "\"screen\"(タスク入力画面)・\"room\"(ジャーナル専用ルーム)・\"journal\"(ジャーナル入力の「明日やること」、2026-12-29追加)",
     "createdAt": "追加日時(ISO8601)",
-    "completedAt": "完了日時(ISO8601)、未完了ならnull"
+    "completedAt": "完了日時(ISO8601)、未完了ならnull",
+    "deletedBy": "削除のとき: \"calendar\"(カレンダー側で削除)/\"app\"(タスク入力で削除)/\"room\"(ルームで削除)",
+    "deletedAt": "削除した日時(ISO8601)",
+    "statusBeforeDelete": "削除する前の状態(元に戻すときに使う)"
   },
   "tasks": [
     {

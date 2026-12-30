@@ -19,7 +19,7 @@ const Tasks = {
   calYear: null,
   calMonth: null,    // 0〜11
   editing: null,     // 編集中のタスクid(2026-12-29: やること・日付・時間を編集可)
-  filter: "open",    // タスク一覧の表示: "open"(完了以外)/"done"(完了)/"all"(全部)。2026-12-30追加、端末に記憶
+  filter: "open",    // タスク一覧の表示: "open"(完了以外)/"done"(完了)/"deleted"(削除)/"all"(全部)。2026-12-30追加、端末に記憶
 };
 const KEY_FILTER = "miraiJournal.taskFilter";
 
@@ -56,6 +56,7 @@ function formatDay(ymd) {
 }
 
 function calBadge(t) {
+  if (t.status === "削除") return `<span class="cal cal-none">${t.deletedBy === "calendar" ? "カレンダーで削除" : "削除済み"}</span>`;
   if (!t.calendarEventId) return `<span class="cal cal-none">未登録</span>`;
   if ((t.status === "完了") !== !!t.calendarDoneMarked) return `<span class="cal cal-pending">要更新</span>`;
   return `<span class="cal cal-ok">${t.status === "完了" ? "✅反映済み" : "登録済み"}</span>`;
@@ -71,13 +72,15 @@ function rowHtml(t, canWrite) {
         <td data-label="カレンダー">${calBadge(t)}</td>
         <td data-label="操作"><div class="row-actions"><button type="button" class="btn-primary e-save">保存</button><button type="button" class="btn-secondary e-cancel">やめる</button></div></td>
       </tr>` : `
-      <tr class="${t.status === "完了" ? "done" : ""}" data-id="${escHtml(t.id)}">
+      <tr class="${t.status === "完了" ? "done" : t.status === "削除" ? "deleted" : ""}" data-id="${escHtml(t.id)}">
         <td data-label="日付">${escHtml(formatDay(t.date))}</td>
         <td data-label="やること" class="task-title"><span>${escHtml(t.title)}</span></td>
         <td data-label="時間">${t.time ? escHtml(t.time) : "終日"}</td>
-        <td data-label="状態"><label class="done-label"><input type="checkbox" class="done-check" ${t.status === "完了" ? "checked" : ""} ${canWrite ? "" : "disabled"} /><span>${t.status === "完了" ? "完了" : "未完了"}</span></label></td>
+        <td data-label="状態">${t.status === "削除" ? "削除" : `<label class="done-label"><input type="checkbox" class="done-check" ${t.status === "完了" ? "checked" : ""} ${canWrite ? "" : "disabled"} /><span>${t.status === "完了" ? "完了" : "未完了"}</span></label>`}</td>
         <td data-label="カレンダー">${calBadge(t)}</td>
-        <td data-label="操作"><button type="button" class="btn-secondary edit-btn" ${canWrite ? "" : "disabled"}><i class="ti ti-pencil"></i> 編集</button></td>
+        <td data-label="操作"><div class="row-actions">${t.status === "削除"
+          ? `<button type="button" class="btn-secondary restore-btn" ${canWrite ? "" : "disabled"}><i class="ti ti-arrow-back-up"></i> 元に戻す</button>`
+          : `<button type="button" class="btn-secondary edit-btn" ${canWrite ? "" : "disabled"}><i class="ti ti-pencil"></i> 編集</button><button type="button" class="btn-secondary del-btn" ${canWrite ? "" : "disabled"}><i class="ti ti-trash"></i> 削除</button>`}</div></td>
       </tr>`;
 }
 
@@ -85,18 +88,18 @@ function render() {
   const rows = document.getElementById("taskRows");
   renderCalendar();
   const canWrite = !!(gasUrl() && passphrase() && Tasks.sha);
-  const list = Tasks.tasks.filter((t) => t.date === Tasks.day).sort((a, b) => (a.time || "").localeCompare(b.time || "")); // 時間なし(終日)が一番上
+  const list = Tasks.tasks.filter((t) => t.date === Tasks.day && t.status !== "削除").sort((a, b) => (a.time || "").localeCompare(b.time || "")); // 時間なし(終日)が一番上
   rows.innerHTML = list.length
     ? list.map((t) => rowHtml(t, canWrite)).join("")
     : `<tr><td colspan="6">この日のタスクはまだありません。上の欄から追加してください。</td></tr>`;
   // タスク一覧(カレンダー画面の一番下)
   const f = Tasks.filter;
   const all = Tasks.tasks
-    .filter((t) => f === "all" || (f === "done" ? t.status === "完了" : t.status !== "完了"))
+    .filter((t) => f === "all" || (f === "done" ? t.status === "完了" : f === "deleted" ? t.status === "削除" : (t.status !== "完了" && t.status !== "削除")))
     .sort((a, b) => (a.date + " " + (a.time || "")).localeCompare(b.date + " " + (b.time || "")));
   document.getElementById("allRows").innerHTML = all.length
     ? all.map((t) => rowHtml(t, canWrite)).join("")
-    : `<tr><td colspan="6">${f === "done" ? "完了したタスクはありません。" : f === "open" ? "完了以外のタスクはありません。" : "タスクはまだありません。"}</td></tr>`;
+    : `<tr><td colspan="6">${f === "done" ? "完了したタスクはありません。" : f === "deleted" ? "削除したタスクはありません。" : f === "open" ? "完了以外のタスクはありません。" : "タスクはまだありません。"}</td></tr>`;
   document.querySelectorAll(".flt-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.f === f));
   document.getElementById("addBtn").disabled = !canWrite || Tasks.busy;
   document.getElementById("syncBtn").disabled = !canWrite || Tasks.busy;
@@ -110,7 +113,7 @@ function renderCalendar() {
   const y = Tasks.calYear, m = Tasks.calMonth;
   document.getElementById("calMonthLabel").textContent = `${y}年${m + 1}月`;
   const counts = {};
-  Tasks.tasks.forEach((t) => { counts[t.date] = (counts[t.date] || 0) + 1; });
+  Tasks.tasks.forEach((t) => { if (t.status !== "削除") counts[t.date] = (counts[t.date] || 0) + 1; });
   const today = jstToday();
   const firstDow = new Date(Date.UTC(y, m, 1)).getUTCDay();
   const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
@@ -175,6 +178,7 @@ async function load() {
       Tasks.sha = j.sha;
       Tasks.tasks = (j.data && j.data.tasks) || [];
       connected = true;
+      if (j.deletedNow) showMsg(`Googleカレンダー側で削除された予定が${j.deletedNow}件あったため、そのタスクを「削除」にしました(一覧の「削除」で確認・元に戻せます)。`, "info");
       if (!passphrase()) showMsg("保存するには、下の「接続の設定」で合言葉を記憶してください。", "info");
     } else {
       const r = await fetch(Tasks.RAW_URL, { cache: "no-store" });
@@ -270,6 +274,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!tr) return;
     if (e.target.closest(".edit-btn")) { Tasks.editing = tr.dataset.id; render(); return; }
     if (e.target.closest(".e-cancel")) { Tasks.editing = null; render(); return; }
+    if (e.target.closest(".del-btn")) {
+      const t = Tasks.tasks.find((x) => x.id === tr.dataset.id);
+      if (!confirm(`「${t ? t.title : ""}」を削除しますか?(Googleカレンダーの予定も削除します。一覧の「削除」から元に戻せます)`)) return;
+      await send({ action: "delete", id: tr.dataset.id });
+      return;
+    }
+    if (e.target.closest(".restore-btn")) { await send({ action: "restore", id: tr.dataset.id }); return; }
     if (e.target.closest(".e-save")) {
       const title = tr.querySelector(".e-title").value.trim();
       const date = tr.querySelector(".e-date").value;
@@ -290,7 +301,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById(tid).addEventListener("change", onRowChange);
   });
   // タスク一覧の切り替え(完了以外/完了/全部)。最後に選んだものを端末に記憶
-  try { const f = localStorage.getItem(KEY_FILTER); if (["open", "done", "all"].includes(f)) Tasks.filter = f; } catch (e) {}
+  try { const f = localStorage.getItem(KEY_FILTER); if (["open", "done", "deleted", "all"].includes(f)) Tasks.filter = f; } catch (e) {}
   document.querySelectorAll(".flt-btn").forEach((btn) => btn.addEventListener("click", () => {
     Tasks.filter = btn.dataset.f;
     try { localStorage.setItem(KEY_FILTER, Tasks.filter); } catch (e) {}

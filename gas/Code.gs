@@ -22,10 +22,34 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.action === "routine") return routineGet_();
   try {
     var f = readFile_();
-    return json_({ ok: true, sha: f.sha, data: f.data });
+    // ページを開いたとき、カレンダー側で削除された予定のタスクを「削除」にする(2026-12-30 ユーザー指定)
+    var n = markCalendarDeleted_(f.data);
+    var sha = f.sha;
+    if (n) sha = writeFile_(f.data, f.sha, "明日やること: カレンダー側で削除された" + n + "件を「削除」に(ページを開いたとき)");
+    return json_({ ok: true, sha: sha, data: f.data, deletedNow: n });
   } catch (err) {
+    if (err && err.conflict) { try { var f2 = readFile_(); return json_({ ok: true, sha: f2.sha, data: f2.data, deletedNow: 0 }); } catch (e3) {} }
     return json_({ ok: false, error: "read_failed", message: String(err) });
   }
+}
+
+// カレンダー側で削除された予定を持つタスクを「削除」にする(作り直さない)。変えた件数を返す
+function markCalendarDeleted_(data) {
+  var n = 0;
+  (data.tasks || []).forEach(function (x) {
+    if (x.status === "削除" || !x.calendarEventId) return;
+    if (!getLiveEvent_(x.calendarEventId)) { markDeleted_(x, "calendar"); n++; }
+  });
+  return n;
+}
+
+function markDeleted_(task, by) {
+  task.statusBeforeDelete = task.status;
+  task.status = "削除";
+  task.deletedBy = by;            // "calendar"(カレンダー側で削除)/"app"(アプリで削除)/"room"(ルームで削除)
+  task.deletedAt = new Date().toISOString();
+  task.calendarEventId = null;
+  task.calendarDoneMarked = false;
 }
 
 function doPost(e) {
@@ -58,6 +82,7 @@ function doPost(e) {
   var created = [];   // 書き込み失敗時に取り消す予定
   var retitled = [];  // 書き込み失敗時に元へ戻す予定名 [event, oldTitle]
   var retimed = [];   // 書き込み失敗時に元へ戻す予定の日時 [event, oldStart, oldEnd]
+  var afterWrite = []; // JSONの書き込みが成功してから行う処理(予定の削除)
   var message;
   try {
     if (body.action === "add") {
@@ -81,11 +106,12 @@ function doPost(e) {
     } else if (body.action === "setStatus") {
       var target = findTask_(data, body.id);
       if (!target) return json_({ ok: false, error: "not_found" });
+      if (target.status === "削除") return json_({ ok: false, error: "invalid", message: "削除されたタスクです。「元に戻す」を使ってください" });
       target.status = body.done ? "完了" : "未完了";
       target.completedAt = body.done ? new Date().toISOString() : null;
-      if (target.calendarEventId) applyMark_(target, retitled);
-      if (!target.calendarEventId) { var rev = createEvent_(target); created.push(rev); target.calendarEventId = rev.getId(); }
       message = body.done ? "完了にしました" : "未完了に戻しました";
+      if (target.calendarEventId && !applyMark_(target, retitled)) { markDeleted_(target, "calendar"); message = "カレンダー側で予定が削除されていたため、このタスクを「削除」にしました"; }
+      else if (!target.calendarEventId) { var rev = createEvent_(target); created.push(rev); target.calendarEventId = rev.getId(); }
     } else if (body.action === "edit") {
       // やること・日付・時間の編集(2026-12-29 ユーザー依頼)。予定の名前と日時も合わせて直す
       var et = findTask_(data, body.id);
@@ -94,10 +120,12 @@ function doPost(e) {
       if (!nt) return json_({ ok: false, error: "invalid", message: "やることが空です" });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date || "")) return json_({ ok: false, error: "invalid", message: "日付が正しくありません" });
       if (!validTime_(body.time)) return json_({ ok: false, error: "invalid", message: "時間の形が正しくありません" });
+      if (et.status === "削除") return json_({ ok: false, error: "invalid", message: "削除されたタスクです。「元に戻す」を使ってください" });
       et.title = nt; et.date = body.date; et.time = body.time || "";
+      var editDeleted = false;
       if (et.calendarEventId) {
         var eev = getLiveEvent_(et.calendarEventId);
-        if (!eev) { et.calendarEventId = null; et.calendarDoneMarked = false; }
+        if (!eev) { markDeleted_(et, "calendar"); editDeleted = true; }
         else {
           retimed.push(eev.isAllDayEvent() ? [eev, null, null, eev.getAllDayStartDate()] : [eev, eev.getStartTime(), eev.getEndTime()]);
           setEventTime_(eev, et);
@@ -107,13 +135,37 @@ function doPost(e) {
           et.calendarDoneMarked = et.status === "完了";
         }
       }
-      if (!et.calendarEventId) { var nev = createEvent_(et); created.push(nev); et.calendarEventId = nev.getId(); }
-      message = "変更しました";
+      if (!et.calendarEventId && !editDeleted) { var nev = createEvent_(et); created.push(nev); et.calendarEventId = nev.getId(); }
+      message = editDeleted ? "カレンダー側で予定が削除されていたため、このタスクを「削除」にしました(内容の変更は保存済み)" : "変更しました";
+    } else if (body.action === "delete") {
+      // アプリで削除(2026-12-30 ユーザー指定): 「削除」状態で残し、カレンダーの予定も消す(予定はJSONの書き込みが成功してから消す)
+      var dt = findTask_(data, body.id);
+      if (!dt) return json_({ ok: false, error: "not_found" });
+      if (dt.status === "削除") return json_({ ok: true, message: "すでに削除されています", sha: f.sha, data: data });
+      var dev = dt.calendarEventId ? getLiveEvent_(dt.calendarEventId) : null;
+      markDeleted_(dt, "app");
+      if (dev) afterWrite.push(function () { dev.deleteEvent(); });
+      message = "削除しました" + (dev ? "(カレンダーの予定も削除)" : "");
+    } else if (body.action === "restore") {
+      // 元に戻す: 削除前の状態(なければ未完了)に戻し、カレンダーに予定を作り直す
+      var rt = findTask_(data, body.id);
+      if (!rt) return json_({ ok: false, error: "not_found" });
+      if (rt.status !== "削除") return json_({ ok: true, message: "削除されていないタスクです", sha: f.sha, data: data });
+      rt.status = rt.statusBeforeDelete === "完了" ? "完了" : "未完了";
+      delete rt.statusBeforeDelete; delete rt.deletedBy; delete rt.deletedAt;
+      var rev2 = createEvent_(rt); created.push(rev2); rt.calendarEventId = rev2.getId();
+      message = "元に戻しました(カレンダーに予定を作り直しました)";
     } else if (body.action === "syncCalendar") {
       var n = 0;
       data.tasks.forEach(function (x) {
-        // カレンダー側で削除された予定は作り直す(2026-12-30)
-        if (x.calendarEventId && !getLiveEvent_(x.calendarEventId)) { x.calendarEventId = null; x.calendarDoneMarked = false; }
+        if (x.status === "削除") {
+          // ルーム等で「削除」にされたタスクの予定が残っていれば消す(書き込み成功後)
+          var lv = x.calendarEventId ? getLiveEvent_(x.calendarEventId) : null;
+          if (lv) { afterWrite.push(function () { lv.deleteEvent(); }); x.calendarEventId = null; x.calendarDoneMarked = false; if (!x.deletedAt) { x.deletedAt = new Date().toISOString(); x.deletedBy = x.deletedBy || "room"; } n++; }
+          return;
+        }
+        // カレンダー側で削除された予定は、作り直さずタスクを「削除」にする(2026-12-30 仕様変更)
+        if (x.calendarEventId && !getLiveEvent_(x.calendarEventId)) { markDeleted_(x, "calendar"); n++; return; }
         if (!x.calendarEventId) {
           var ev2 = createEvent_(x); created.push(ev2);
           x.calendarEventId = ev2.getId(); x.calendarDoneMarked = false; n++;
@@ -125,7 +177,10 @@ function doPost(e) {
     } else {
       return json_({ ok: false, error: "bad_action" });
     }
-    var newSha = writeFile_(data, f.sha, "明日やること: " + body.action + "(画面から)");
+    var newSha = writeFile_(data, f.sha, "明日やること: " + body.action + (isSync && !body.passphrase ? "(ルーム等から同期)" : "(画面から)"));
+    var failed = 0;
+    afterWrite.forEach(function (fn) { try { fn(); } catch (e7) { failed++; } });
+    if (failed) message += "(カレンダーの予定" + failed + "件を消せませんでした。カレンダー側で消してください)";
     return json_({ ok: true, message: message, sha: newSha, data: data });
   } catch (err) {
     // カレンダーだけ変わってJSONに残らない状態を防ぐ
@@ -163,13 +218,14 @@ function createEvent_(task) {
 
 function applyMark_(task, retitled) {
   var ev = getLiveEvent_(task.calendarEventId);
-  if (!ev) { task.calendarEventId = null; task.calendarDoneMarked = false; return; } // 予定が消されていた(呼び出し側で作り直す)
+  if (!ev) return false; // カレンダー側で削除されていた(呼び出し側で「削除」にする)
   var done = task.status === "完了";
   var old = ev.getTitle();
   var base = baseTitle_(old);
   var next = done ? doneTitle_(base) : base;
   if (next !== old) { ev.setTitle(next); retitled.push([ev, old]); }
   task.calendarDoneMarked = done;
+  return true;
 }
 
 // ジャーナル入力(2026-12-29 ユーザー依頼「ジャーナルは手で入力もできるように」)。

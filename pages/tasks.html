@@ -18,6 +18,7 @@
     .task-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .task-table th, .task-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     .task-table th { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .task-table tr.deleted .task-title span { color: var(--text-muted); text-decoration: line-through; }
     .task-table tr.done .task-title span { text-decoration: line-through; color: var(--text-muted); }
     .done-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
     .done-label input { width: 18px; height: 18px; }
@@ -139,6 +140,7 @@
             <div class="flt" role="group" aria-label="表示の切り替え">
               <button type="button" class="flt-btn" data-f="open">完了以外</button>
               <button type="button" class="flt-btn" data-f="done">完了</button>
+              <button type="button" class="flt-btn" data-f="deleted">削除</button>
               <button type="button" class="flt-btn" data-f="all">全部</button>
             </div>
             <table class="task-table">
