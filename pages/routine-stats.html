@@ -26,6 +26,8 @@
     .day-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: default; }
     .day-bar { width: 70%; max-width: 28px; background: var(--accent-blue); border-radius: 4px 4px 0 0; }
     .day-bar.zero { background: transparent; }
+    .dev-total { font-size: 20px; font-weight: 700; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+    .dev-total small { font-size: 12px; font-weight: 400; color: var(--text-secondary); }
     .day-col.future .day-bar { background: transparent; }
     .day-axis { display: flex; gap: 2px; margin-top: 4px; }
     .day-axis span { flex: 1; min-width: 0; text-align: center; font-size: 10px; color: var(--text-muted); }
@@ -94,6 +96,15 @@
           <div class="day-chart" id="dayChart" aria-label="日ごとの達成数のグラフ"></div>
           <div class="day-axis" id="dayAxis"></div>
           <p class="chart-note" id="dayNote"></p>
+        </div>
+
+        <!-- Claudeでの開発時間(目安)。2026-12-31追加。data/dev-log.json(GitHubの保存記録から毎晩計算) -->
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-header"><h2><i class="ti ti-code"></i>Claudeでの開発時間(目安)</h2></div>
+          <div class="dev-total" id="devTotal"></div>
+          <div class="day-chart" id="devChart" aria-label="日ごとの開発時間のグラフ"></div>
+          <div class="day-axis" id="devAxis"></div>
+          <p class="chart-note" id="devNote"></p>
         </div>
 
         <div class="card">

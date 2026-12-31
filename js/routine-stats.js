@@ -81,23 +81,50 @@ function render() {
   }).join("");
   document.getElementById("dayNote").textContent = `棒の高さ=その日に○を付けたルーティンの数(最大${items.length}件)。棒に触れると内訳が出ます。`;
 
+  renderDev(days, today, step);
+
   // 表
   document.getElementById("dataTable").innerHTML =
-    `<thead><tr><th>日付</th>${items.map((n) => `<th>${esc(n)}</th>`).join("")}<th>合計</th></tr></thead><tbody>` +
-    counted.map((d) => { const day = Routine.dayOf(d); const c = items.filter((n) => day[n]).length;
-      return `<tr><td>${fmt(d)}</td>${items.map((n) => `<td>${day[n] ? "○" : "×"}</td>`).join("")}<td>${c}/${items.length}</td></tr>`; }).join("") +
+    `<thead><tr><th>日付</th>${items.map((n) => `<th>${esc(n)}</th>`).join("")}<th>合計</th><th>開発(目安)</th></tr></thead><tbody>` +
+    counted.map((d) => { const day = Routine.dayOf(d); const c = items.filter((n) => day[n]).length; const v = DEV.days[d];
+      return `<tr><td>${fmt(d)}</td>${items.map((n) => `<td>${day[n] ? "○" : "×"}</td>`).join("")}<td>${c}/${items.length}</td><td>${v ? fmtMin(v.estimatedMinutes || 0) : "—"}</td></tr>`; }).join("") +
     `</tbody>`;
+}
+
+// ③ Claudeでの開発時間(目安)。data/dev-log.json(2026-12-31追加。GitHubの保存記録から毎晩計算)
+let DEV = { days: {} };
+const fmtMin = (m) => (m >= 60 ? `${Math.floor(m / 60)}時間${m % 60 ? (m % 60) + "分" : ""}` : `${m}分`);
+async function loadDev() {
+  try { const r = await fetch("../data/dev-log.json", { cache: "no-store" }); if (r.ok) DEV = await r.json(); } catch (e) { /* 無くても他は表示 */ }
+  if (!DEV.days) DEV.days = {};
+}
+function renderDev(days, today, step) {
+  const mins = days.map((d) => (DEV.days[d] ? DEV.days[d].estimatedMinutes || 0 : 0));
+  const total = mins.reduce((a, b) => a + b, 0);
+  const workDays = mins.filter((m) => m > 0).length;
+  document.getElementById("devTotal").innerHTML = `${esc(fmtMin(total))} <small>(開発した日 ${workDays}日)</small>`;
+  const max = Math.max(...mins, 60);
+  document.getElementById("devChart").innerHTML = days.map((d, i) => {
+    const v = DEV.days[d], future = d > today, m = mins[i];
+    const repos = v && v.repos ? v.repos.map((r) => `${r.repo} ${r.first}〜${r.last}`).join("\n") : "";
+    const tip = `${fmt(d)}\n${future ? "これから" : v ? `${fmtMin(m)}(保存${v.commitCount}回)` + (repos ? "\n" + repos : "") : "記録なし"}`;
+    return `<div class="day-col${future ? " future" : ""}" data-tip="${esc(tip)}" tabindex="0" aria-label="${esc(tip.replace(/\n/g, " "))}"><div class="day-bar${m ? "" : " zero"}" style="height:${Math.round((m / max) * 100)}%"></div></div>`;
+  }).join("");
+  document.getElementById("devAxis").innerHTML = document.getElementById("dayAxis").innerHTML;
+  document.getElementById("devNote").textContent = `棒の高さ=その日の開発時間(一番長い日=${fmtMin(max)})。GitHubへの保存時刻から計算した目安です(保存と保存の間が60分以内なら続けて作業、かたまりごとに15分を足す)。保存しなかった調べもの・相談の時間は入りません。`;
 }
 
 function initTip() {
   const tip = document.getElementById("tip");
   const show = (el, x, y) => { tip.textContent = el.dataset.tip; tip.hidden = false;
     const r = tip.getBoundingClientRect(); tip.style.left = Math.min(Math.max(8, x - r.width / 2), window.innerWidth - r.width - 8) + "px"; tip.style.top = Math.max(8, y - r.height - 12) + "px"; };
-  const chart = document.getElementById("dayChart");
-  chart.addEventListener("pointermove", (e) => { const c = e.target.closest(".day-col"); if (c) show(c, e.clientX, e.clientY); else tip.hidden = true; });
-  chart.addEventListener("pointerleave", () => { tip.hidden = true; });
-  chart.addEventListener("focusin", (e) => { const c = e.target.closest(".day-col"); if (c) { const r = c.getBoundingClientRect(); show(c, r.left + r.width / 2, r.top); } });
-  chart.addEventListener("focusout", () => { tip.hidden = true; });
+  ["dayChart", "devChart"].forEach((id) => {
+    const chart = document.getElementById(id);
+    chart.addEventListener("pointermove", (e) => { const c = e.target.closest(".day-col"); if (c) show(c, e.clientX, e.clientY); else tip.hidden = true; });
+    chart.addEventListener("pointerleave", () => { tip.hidden = true; });
+    chart.addEventListener("focusin", (e) => { const c = e.target.closest(".day-col"); if (c) { const r = c.getBoundingClientRect(); show(c, r.left + r.width / 2, r.top); } });
+    chart.addEventListener("focusout", () => { tip.hidden = true; });
+  });
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -117,6 +144,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("tableToggle").innerHTML = w.hidden ? '<i class="ti ti-table"></i> 表で見る' : '<i class="ti ti-table"></i> 表を閉じる';
   });
   initTip();
-  try { await Routine.load(); } catch (e) { showMsg("読み込みに失敗しました: " + e.message, "error"); }
+  try { await Promise.all([Routine.load(), loadDev()]); } catch (e) { showMsg("読み込みに失敗しました: " + e.message, "error"); }
   render();
 });

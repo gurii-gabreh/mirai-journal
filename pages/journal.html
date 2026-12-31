@@ -41,6 +41,13 @@
     .cal-day.is-selected { outline: 2px solid var(--text-primary); outline-offset: 1px; }
     .list-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: none; padding: 0; cursor: pointer; font-family: var(--font-main); font-size: 15px; font-weight: 500; color: var(--text-primary); text-align: left; }
     .list-toggle-mark { font-size: 12px; color: var(--accent-blue); white-space: nowrap; }
+    .dev-block { border-top: 1px solid var(--border, #e5e7eb); margin-top: 10px; padding-top: 10px; }
+    .dev-total { font-size: 18px; font-weight: 700; margin: 4px 0 6px; }
+    .dev-note { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+    .dev-repo { font-size: 13px; margin: 4px 0; overflow-wrap: anywhere; }
+    .dev-repo summary { cursor: pointer; }
+    .dev-repo ul, .dev-rooms { margin: 4px 0 4px 1.2em; padding: 0; font-size: 12px; overflow-wrap: anywhere; }
+    .dev-sub { font-size: 12px; font-weight: 600; margin-top: 8px; }
     #journalList { margin-top: 12px; }
   </style>
 </head>
@@ -134,6 +141,7 @@
 
       try {
         await Data.init();
+        await loadDevLog();
         const journals = Data.getJournals();
         render(journals);
         initCalendar(journals);
@@ -173,6 +181,35 @@
         `;
     }
 
+    // Claudeでの開発時間の目安(data/dev-log.json。2026-12-31追加。GitHubの保存記録から毎晩計算)
+    let devLog = { days: {} };
+    async function loadDevLog() {
+      try {
+        const r = await fetch('../data/dev-log.json', { cache: 'no-store' });
+        if (r.ok) devLog = await r.json();
+      } catch (e) { /* 無くても他の表示は続ける */ }
+    }
+    function fmtMin(m) { return m >= 60 ? `${Math.floor(m / 60)}時間${m % 60 ? (m % 60) + '分' : ''}` : `${m}分`; }
+    function devHtml(iso) {
+      const v = (devLog.days || {})[iso];
+      if (!v) return '';
+      if (!v.commitCount && !(v.rooms || []).length) {
+        return `<div class="dev-block"><div class="journal-entry-label">💻 Claudeでの開発(目安)</div><div class="dev-note">この日の保存記録はありません</div></div>`;
+      }
+      const sessions = (v.sessions || []).map(s => `${esc(s.start)}〜${esc(s.end)}`).join('、');
+      const repos = (v.repos || []).map(r => `
+        <details class="dev-repo"><summary><b>${esc(r.repo)}</b> ${esc(r.first)}〜${esc(r.last)}(保存${r.commits}回)</summary>
+          <ul>${(r.messages || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul></details>`).join('');
+      const rooms = (v.rooms || []).length ? `<div class="dev-sub">更新があったルーム</div><ul class="dev-rooms">${v.rooms.map(r =>
+        `<li><b>${esc(r.title || '')}</b>${r.lastUpdatedAt ? `(最終 ${esc(new Date(r.lastUpdatedAt).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' }))})` : ''}${r.summary ? `<br><span class="dev-note">${esc(r.summary)}</span>` : ''}</li>`).join('')}</ul>` : '';
+      return `<div class="dev-block">
+        <div class="journal-entry-label">💻 Claudeでの開発(目安)</div>
+        <div class="dev-total">${fmtMin(v.estimatedMinutes || 0)} <span class="dev-note">保存${v.commitCount}回${sessions ? ' / ' + sessions : ''}</span></div>
+        ${repos}${rooms}
+        <div class="dev-note">※GitHubへの保存時刻から計算した目安です(保存しなかった調べもの・相談の時間は入りません)。</div>
+      </div>`;
+    }
+
     // 記録一覧の開閉(最初は折りたたみ、2026-12-31)
     function initListToggle() {
       const btn = document.getElementById('listToggle'), list = document.getElementById('journalList');
@@ -191,9 +228,10 @@
       const [y, m, d] = key.split('-').map(Number);
       const w = '日月火水木金土'[new Date(y, m, d).getDay()];
       document.getElementById('selectedTitle').textContent = `${m + 1}月${d}日(${w})の記録`;
-      document.getElementById('selectedDay').innerHTML = entries.length
+      document.getElementById('selectedDay').innerHTML = (entries.length
         ? entries.map(entryHtml).join('')
-        : '<div class="empty-state"><i class="ti ti-pencil-off"></i><p>この日の記録はありません</p></div>';
+        : '<div class="empty-state"><i class="ti ti-pencil-off"></i><p>この日の記録はありません</p></div>')
+        + devHtml(`${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
       renderCalendar();
     }
 

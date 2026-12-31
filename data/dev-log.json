@@ -1,0 +1,3488 @@
+{
+  "description": "Claudeでの開発時間の目安(2026-12-31新設)。scripts/dev_log.pyがGitHubの保存記録(コミット)から計算し、毎晩0時のマネージャールーム日次ログが前日分を追記する。保存と保存の間が60分以内なら続けて作業していたとみなし、かたまりごとに15分を足す。サイトの画面からの保存・bot・毎晩の記録コミットは除く。roomsはその日に更新があったルーム(list_sessionsのルーム名・一行要約・最終更新時刻。最終更新時刻は終了時刻の目安)。保存しなかった作業は入らないため、あくまで目安。",
+  "updatedAt": "2026-12-31T11:11:10+00:00",
+  "days": {
+    "2026-10-04": {
+      "commitCount": 20,
+      "estimatedMinutes": 117,
+      "sessions": [
+        {
+          "start": "00:02",
+          "end": "00:17",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "08:19",
+          "end": "09:01",
+          "minutes": 42,
+          "commits": 8
+        },
+        {
+          "start": "12:47",
+          "end": "13:32",
+          "minutes": 44,
+          "commits": 8
+        },
+        {
+          "start": "21:18",
+          "end": "21:35",
+          "minutes": 16,
+          "commits": 3
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "08:34",
+          "last": "13:32",
+          "commits": 14,
+          "messages": [
+            "ルール18延長: Codexへの委任基準を明文化(手動実行・判断基準・現状の制約)",
+            "Merge: Codexへの委任基準をルール18へ明文化",
+            "CCX-001更新: 環境Setup scriptへのnpm install追加を記録(ユーザー保存確認済み)",
+            "Merge: CCX-001 Setup script追加の記録",
+            "CCX-001更新: Codex CLIログイン状態の永続化をユーザー判断で見送り",
+            "Merge: CCX-001 ログイン永続化見送りの記録",
+            "記録漏れの是正: 実装ナレッジ9件をbackfill、credit-logを1ヶ月半分backfill、再発防止ルールを明記",
+            "Merge: 実装ナレッジ・credit-logの記録漏れ是正、再発防止ルール"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:17",
+          "last": "21:35",
+          "commits": 5,
+          "messages": [
+            "週次ログ要約: 対象データなし(entries 0件)を追記",
+            "ジャーナル面談タブ: 保存後にClaude Codeへの引き継ぎ案内を追加(mirai-journal連携)",
+            "knowledge: Claude Code",
+            "tracker: サイドパネルからの手動同期"
+          ]
+        },
+        {
+          "repo": "mirai-journal",
+          "first": "13:22",
+          "last": "13:22",
+          "commits": 1,
+          "messages": [
+            "全面改修: localStorage + API直呼び出し → JSON正本 + ビューアー構成"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-05": {
+      "commitCount": 43,
+      "estimatedMinutes": 150,
+      "sessions": [
+        {
+          "start": "00:25",
+          "end": "01:44",
+          "minutes": 78,
+          "commits": 23
+        },
+        {
+          "start": "12:37",
+          "end": "13:22",
+          "minutes": 45,
+          "commits": 14
+        },
+        {
+          "start": "22:03",
+          "end": "22:31",
+          "minutes": 27,
+          "commits": 6
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:41",
+          "last": "22:31",
+          "commits": 23,
+          "messages": [
+            "SSC-001更新: Task-WBS「各アプリ作成」の同期停止を発見・是正したことを記録",
+            "Merge: SSC-001 Task-WBS同期是正の記録",
+            "manager-room-log.json: 2026-10-04分を記録、credit-logのMJ-001記録漏れを追記",
+            "CVB-002/MJ-001更新: GAS再デプロイ不具合の解決とジャーナル分析フロー実運用1件目を記録",
+            "Merge: CVB-002/MJ-001 GAS再デプロイ解決・分析フロー実運用の記録",
+            "docs: Task-WBS同期チェックをmanager-room-log Routineに追加",
+            "Merge: Task-WBS同期チェックのRoutine追加をmainへ反映",
+            "feat: English-Speaking-AppのESA-001(ChatGPT利用ガイドページ追加)を記録"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "01:14",
+          "last": "01:36",
+          "commits": 13,
+          "messages": [
+            "journal: 2026-10-04",
+            "ジャーナル面談: 日付欄が日をまたいでも古いままになる不具合を修正",
+            "ジャーナル面談: 日付欄を廃止し保存時点の日付を自動的に使うよう簡略化",
+            "ジャーナル面談: Gemプロンプトに日付の明言を指示し、トランスクリプトから自動抽出するよう変更",
+            "knowledge: Claude Code",
+            "tracker: サイドパネルからの手動同期",
+            "ルームタスク監査: 同期直後の読み込みが空になる不具合への対策を強化"
+          ]
+        },
+        {
+          "repo": "English-Speaking-App",
+          "first": "12:52",
+          "last": "13:21",
+          "commits": 4,
+          "messages": [
+            "feat: ChatGPT英会話レッスン用の説明ページとトップ選択ページを追加",
+            "docs: レッスンの始め方(2段階)とその理由をchatgpt.htmlに明記",
+            "docs: デイリーニュース(F)の始め方をchatgpt.htmlに追記",
+            "feat: ChatGPTレッスンレポートのJSON記録・閲覧機能を追加"
+          ]
+        },
+        {
+          "repo": "mirai-journal",
+          "first": "00:58",
+          "last": "01:15",
+          "commits": 2,
+          "messages": [
+            "ジャーナル記録: 2026-10-04分(CodexとClaudeを掛け合わせたアプリ制作)を追加",
+            "2026-10-04分のジャーナルにclaude-voice-bridge側のsourceJournalIdを紐づけ"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "00:40",
+          "last": "00:40",
+          "commits": 1,
+          "messages": [
+            "「各アプリ作成」をprogress-tracker-dashboard側のtasks.jsonと2026-10-04に完全同期"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-06": {
+      "commitCount": 2,
+      "estimatedMinutes": 30,
+      "sessions": [
+        {
+          "start": "00:15",
+          "end": "00:30",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "09:44",
+          "end": "09:59",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:30",
+          "last": "00:30",
+          "commits": 1,
+          "messages": [
+            "docs: 2026-10-05分のマネージャールームログ・クレジットログを記録"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "09:59",
+          "last": "09:59",
+          "commits": 1,
+          "messages": [
+            "room-log: 6件を自動同期"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-07": {
+      "commitCount": 3,
+      "estimatedMinutes": 30,
+      "sessions": [
+        {
+          "start": "11:47",
+          "end": "12:02",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "20:57",
+          "end": "21:12",
+          "minutes": 15,
+          "commits": 2
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "12:02",
+          "last": "21:12",
+          "commits": 3,
+          "messages": [
+            "docs: 2026-10-06分のマネージャールームログ(対象の会話なし)を記録",
+            "feat: 要件定義に市場分析7ステップ(PEST〜カスタマージャーニー)を組み込む",
+            "Merge: 要件定義への市場分析7ステップ組み込みをmainへ反映"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-08": {
+      "commitCount": 1,
+      "estimatedMinutes": 15,
+      "sessions": [
+        {
+          "start": "08:22",
+          "end": "08:37",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "08:37",
+          "last": "08:37",
+          "commits": 1,
+          "messages": [
+            "docs: 2026-10-07分のマネージャールームログ・PTD-069を記録"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-09": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-10": {
+      "commitCount": 12,
+      "estimatedMinutes": 155,
+      "sessions": [
+        {
+          "start": "23:53",
+          "end": "00:08",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "08:27",
+          "end": "09:59",
+          "minutes": 91,
+          "commits": 5
+        },
+        {
+          "start": "21:01",
+          "end": "21:51",
+          "minutes": 49,
+          "commits": 6
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:08",
+          "last": "21:51",
+          "commits": 7,
+          "messages": [
+            "docs: 2026-10-08・2026-10-09分のマネージャールームログを記録",
+            "feat: 市場分析7ステップの初回実運用をPTD-070として自動追跡",
+            "Merge: PTD-070(市場分析7ステップの初回実運用トラッキング)をmainへ反映",
+            "PTD-071記録: servicenow-sub-agentへのSEO・働き方動向カテゴリ追加",
+            "Merge: PTD-071記録(SEO・働き方動向カテゴリ追加)",
+            "PTD-071完了反映: ServiceNow側のu_category Choice追加をユーザー確認",
+            "Merge: PTD-071完了反映"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "08:42",
+          "last": "09:59",
+          "commits": 3,
+          "messages": [
+            "knowledge: Claude Code",
+            "tracker: サイドパネルからの手動同期",
+            "room-log: 1件を自動同期"
+          ]
+        },
+        {
+          "repo": "English-Speaking-App",
+          "first": "21:16",
+          "last": "21:16",
+          "commits": 1,
+          "messages": [
+            "ChatGPTレッスンレポート記録: E-1 Morning Routine(2026-10-10)"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "21:23",
+          "last": "21:23",
+          "commits": 1,
+          "messages": [
+            "category 8/9追加: SEO/マーケティング業界動向・働き方の動向(PTD-071)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-11": {
+      "commitCount": 36,
+      "estimatedMinutes": 196,
+      "sessions": [
+        {
+          "start": "23:56",
+          "end": "00:16",
+          "minutes": 19,
+          "commits": 3
+        },
+        {
+          "start": "10:56",
+          "end": "13:01",
+          "minutes": 125,
+          "commits": 18
+        },
+        {
+          "start": "17:35",
+          "end": "17:50",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "20:39",
+          "end": "20:55",
+          "minutes": 15,
+          "commits": 9
+        },
+        {
+          "start": "23:37",
+          "end": "23:59",
+          "minutes": 22,
+          "commits": 5
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:12",
+          "last": "23:59",
+          "commits": 20,
+          "messages": [
+            "manager-room-log.json: 2026-10-10分の日次要約を追記",
+            "PMG-001記録: PROMPT-MANAGER × claude-voice-bridge 統合(新規管理対象追加)",
+            "Merge: PMG-001記録",
+            "PTD-072記録: ServiceNow収集フロー図の微調整(保留)",
+            "Merge: PTD-072記録",
+            "PTD-058/CL-035記録: research-items.json push失敗(14回連続)の原因究明・対処",
+            "Merge: PTD-058/CL-035記録",
+            "add routine tab: catalog + health-check results view"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "11:22",
+          "last": "20:55",
+          "commits": 6,
+          "messages": [
+            "調査用: research-items.jsonをpush成否に関わらずアーティファクト保存",
+            "調査用: 疑わしいAPIキー風文字列をジョブログへ出力するステップを追加",
+            "調査用: push失敗時にエラーメッセージから実際の行番号を読み取り表示",
+            "PTD-058対応: 収集データ内のAPIキー風文字列を自動マスク",
+            "docs: add 安全ルール section to CLAUDE.md",
+            "merge: sync with automated research-items.json updates"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:16",
+          "last": "11:11",
+          "commits": 2,
+          "messages": [
+            "週次ログ要約: 対象データなし(entries 0件、2026-10-10)",
+            "PROMPT-MANAGERをiframeで表示統合する「✨ プロンプト生成」タブを追加"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "00:11",
+          "last": "00:11",
+          "commits": 1,
+          "messages": [
+            "各アプリ作成ノードへPTD-070を追加(progress-tracker-dashboard日次同期)"
+          ]
+        },
+        {
+          "repo": "PROMPT-MANAGER",
+          "first": "11:19",
+          "last": "11:19",
+          "commits": 1,
+          "messages": [
+            "ローカルサーバー不要の半自動生成方式を追加(既存方式は維持)"
+          ]
+        },
+        {
+          "repo": "Kizashi",
+          "first": "20:54",
+          "last": "20:54",
+          "commits": 1,
+          "messages": [
+            "docs: add 安全ルール section to CLAUDE.md"
+          ]
+        },
+        {
+          "repo": "supermarket-price-tracker",
+          "first": "20:54",
+          "last": "20:54",
+          "commits": 1,
+          "messages": [
+            "docs: add 安全ルール section to CLAUDE.md"
+          ]
+        },
+        {
+          "repo": "gemini-monitor",
+          "first": "20:54",
+          "last": "20:54",
+          "commits": 1,
+          "messages": [
+            "docs: add 安全ルール section to CLAUDE.md"
+          ]
+        },
+        {
+          "repo": "ai-research-radar",
+          "first": "20:54",
+          "last": "20:54",
+          "commits": 1,
+          "messages": [
+            "docs: add 安全ルール section to CLAUDE.md"
+          ]
+        },
+        {
+          "repo": "study-app",
+          "first": "20:54",
+          "last": "20:54",
+          "commits": 1,
+          "messages": [
+            "docs: add 安全ルール section to CLAUDE.md"
+          ]
+        },
+        {
+          "repo": "Obsidian-App",
+          "first": "23:59",
+          "last": "23:59",
+          "commits": 1,
+          "messages": [
+            "Move obsidian-canvas-flow skill here from progress-tracker-dashboard"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-12": {
+      "commitCount": 18,
+      "estimatedMinutes": 132,
+      "sessions": [
+        {
+          "start": "23:55",
+          "end": "00:16",
+          "minutes": 21,
+          "commits": 5
+        },
+        {
+          "start": "10:38",
+          "end": "11:25",
+          "minutes": 47,
+          "commits": 4
+        },
+        {
+          "start": "21:24",
+          "end": "21:39",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "23:00",
+          "end": "23:49",
+          "minutes": 49,
+          "commits": 8
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:11",
+          "last": "23:49",
+          "commits": 10,
+          "messages": [
+            "daily routine: record 2026-10-11 activity (manager-room-log, PTD-074/075/076, PTD-065 update)",
+            "merge: daily routine update for 2026-10-11",
+            "Store hackathon-selection.canvas (Obsidian JSON Canvas)",
+            "Revert: remove hackathon-selection.canvas",
+            "docs: save task resolution mindmap images for 2026-10-12",
+            "Remove old task-mindmap images after saving Obsidian canvases in Obsidian-App",
+            "PTD-077: Obsidian-App/ChatGPT配下のCanvasマップを🔗連関図タブから閲覧可能に",
+            "Merge PTD-077: Obsidian Canvasマップを🔗連関図タブから閲覧可能に"
+          ]
+        },
+        {
+          "repo": "study-app",
+          "first": "10:53",
+          "last": "11:25",
+          "commits": 4,
+          "messages": [
+            "progress: 令和2年_令和2年",
+            "history: 令和2年 令和2年 (2026/10/12 10:53)",
+            "history: 令和2年 令和2年 (2026/10/12 11:25)"
+          ]
+        },
+        {
+          "repo": "Obsidian-App",
+          "first": "23:15",
+          "last": "23:39",
+          "commits": 3,
+          "messages": [
+            "Save ChatGPT Obsidian task-resolution and final-spec canvases",
+            "Add beginner app-architecture Canvas with concise comments and missing planning elements",
+            "Organize ChatGPT canvases into progress and app-architecture folders"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "00:10",
+          "last": "00:10",
+          "commits": 1,
+          "messages": [
+            "各アプリ作成ノードへPMG-001・PTD-072・PTD-073を追加(progress-tracker-dashboard日次同期)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-13": {
+      "commitCount": 5,
+      "estimatedMinutes": 75,
+      "sessions": [
+        {
+          "start": "21:35",
+          "end": "22:51",
+          "minutes": 75,
+          "commits": 5
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "21:56",
+          "last": "22:51",
+          "commits": 4,
+          "messages": [
+            "PTD-077: マインドマップ/Canvas関連作業をユーザー指示により一旦クローズ",
+            "Merge: マインドマップ/Canvas関連作業をクローズ",
+            "PTD-020/PTD-065: ハッカソン出場は見送り、情報収集のみ継続する方針に更新",
+            "Merge: ハッカソン出場見送り方針を反映"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "21:50",
+          "last": "21:50",
+          "commits": 1,
+          "messages": [
+            "各アプリ作成ノードへ30件の未反映タスクを追加・supermarket-price-trackerグループを新設(progress-tracker-dashboard日次同期)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-14": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-15": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-16": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-17": {
+      "commitCount": 36,
+      "estimatedMinutes": 251,
+      "sessions": [
+        {
+          "start": "11:59",
+          "end": "13:08",
+          "minutes": 69,
+          "commits": 6
+        },
+        {
+          "start": "14:04",
+          "end": "16:29",
+          "minutes": 145,
+          "commits": 26
+        },
+        {
+          "start": "22:05",
+          "end": "22:42",
+          "minutes": 37,
+          "commits": 4
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "13:03",
+          "last": "22:42",
+          "commits": 30,
+          "messages": [
+            "PTD-078: claude-voice-bridgeのroom-task-audit複数項目併合バグを記録",
+            "Merge PTD-078: room-task-audit複数項目併合バグ修正の記録",
+            "🔗連関図タブ: Obsidian Canvas版ボタンを動的生成に変更",
+            "Merge: 🔗連関図タブのObsidian Canvas版ボタンを動的生成に変更",
+            "🔗連関図タブ: ?src個別リンク方式を廃止、ビューア自身が動的検索する方式へ一本化",
+            "Merge: 連関図タブのCanvas版リンク方式を動的検索へ一本化(iframe構造上の制約への対応)",
+            "PTD-079記録: Canvas Viewer ?srcディープリンク不具合の調査・修正をtasks.json/concept-log.json/credit-log.jsonへ記録",
+            "Merge: PTD-079記録(tasks.json/concept-log.json CL-039/credit-log.json)"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "12:14",
+          "last": "13:08",
+          "commits": 4,
+          "messages": [
+            "knowledge: Claude Code",
+            "room-task-audit解析: 引用フィールドの区切りを直線引用符依存からの脱却",
+            "tracker: サイドパネルからの手動同期"
+          ]
+        },
+        {
+          "repo": "Obsidian-App",
+          "first": "14:19",
+          "last": "15:08",
+          "commits": 2,
+          "messages": [
+            "Document ServiceNow research app architecture with grounded Obsidian relation map",
+            "Add internal architecture and relation maps for 19 remaining applications"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-18": {
+      "commitCount": 42,
+      "estimatedMinutes": 210,
+      "sessions": [
+        {
+          "start": "23:54",
+          "end": "00:32",
+          "minutes": 37,
+          "commits": 7
+        },
+        {
+          "start": "01:58",
+          "end": "02:16",
+          "minutes": 18,
+          "commits": 4
+        },
+        {
+          "start": "10:07",
+          "end": "10:44",
+          "minutes": 36,
+          "commits": 7
+        },
+        {
+          "start": "11:38",
+          "end": "11:53",
+          "minutes": 15,
+          "commits": 2
+        },
+        {
+          "start": "12:47",
+          "end": "13:57",
+          "minutes": 70,
+          "commits": 14
+        },
+        {
+          "start": "20:51",
+          "end": "21:09",
+          "minutes": 18,
+          "commits": 5
+        },
+        {
+          "start": "21:57",
+          "end": "22:13",
+          "minutes": 16,
+          "commits": 3
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:10",
+          "last": "22:13",
+          "commits": 37,
+          "messages": [
+            "manager-room-log.json: 2026-10-17分の日次要約を追記",
+            "Merge: manager-room-log.json 2026-10-17分の日次要約を追記",
+            "claude-core-rules.md: ルール28のTask-WBS同期記述を2026-10-17の挙動変更に合わせて更新",
+            "Merge: claude-core-rules.mdルール28のTask-WBS同期記述を更新",
+            "🔍調査資料タブ新設(🏆ハッカソン候補+入賞作品) + 🔗連関図タブの不要UI要素削除",
+            "Merge: 調査資料タブ新設+連関図UI簡素化",
+            "🎓学習タブを📄開発資料タブへ統合 + PTD-085/CL-042記録",
+            "Merge: 学習タブを開発資料タブへ統合 + PTD-085/CL-042記録"
+          ]
+        },
+        {
+          "repo": "English-Speaking-App",
+          "first": "00:32",
+          "last": "10:41",
+          "commits": 2,
+          "messages": [
+            "ChatGPTレッスンレポート記録: E-2 Getting to Work or School(2026-10-18)",
+            "全ページ: 戻るリンクをボタン化 + タイトル・説明文をスクロール固定に"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "00:09",
+          "last": "00:09",
+          "commits": 1,
+          "messages": [
+            "各アプリ作成ノードへ全履歴タスク143件を一括追加(progress-tracker-dashboard日次同期)"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:16",
+          "last": "00:16",
+          "commits": 1,
+          "messages": [
+            "週次ログ要約: 対象データなし(entries 0件、2026-10-17)"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "22:12",
+          "last": "22:12",
+          "commits": 1,
+          "messages": [
+            "PTD-089: YouTube Data API v3を情報源に追加(category 2/5/10)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-19": {
+      "commitCount": 12,
+      "estimatedMinutes": 148,
+      "sessions": [
+        {
+          "start": "00:00",
+          "end": "01:23",
+          "minutes": 82,
+          "commits": 6
+        },
+        {
+          "start": "19:38",
+          "end": "19:53",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "20:41",
+          "end": "21:17",
+          "minutes": 36,
+          "commits": 4
+        },
+        {
+          "start": "23:24",
+          "end": "23:39",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "00:25",
+          "last": "21:09",
+          "commits": 4,
+          "messages": [
+            "PTD-089診断: AI Research Fetcherのsyslogを読み取る確認用スクリプト・ワークフローを追加",
+            "PTD-089修正: setQueryParameterがキーを付与していなかった不具合をsetEndpoint方式へ変更",
+            "PTD-090改善A: YouTube「AI流行」検索のノイズ削減(bareのAI除去+publishedAfter直近30日)",
+            "PTD-090改善B: research-item-curationスキルでYouTube項目(category2/5)を判定"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "01:23",
+          "last": "21:17",
+          "commits": 4,
+          "messages": [
+            "PTD-089完了: YouTube Data API v3連携(ユーザー確認済み)",
+            "Merge: PTD-089完了・credit-log記録",
+            "PTD-090記録: YouTube「AI流行」ノイズ削減(改善A/B)の記録・ナレッジ化",
+            "Merge: PTD-090記録(YouTube「AI流行」ノイズ削減の改善A/B)をmainへ反映"
+          ]
+        },
+        {
+          "repo": "English-Speaking-App",
+          "first": "00:15",
+          "last": "23:39",
+          "commits": 2,
+          "messages": [
+            "レッスン記録追加: スキマ英会話 Lesson2終盤〜Lesson3 Weekends(2026-10-19)",
+            "Lesson 4 (Weeknights)の英会話レッスン記録を追加"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "00:17",
+          "last": "00:17",
+          "commits": 1,
+          "messages": [
+            "日次同期: progress-tracker-dashboard側の新規タスク5件を反映(PTD-085〜089)"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "19:53",
+          "last": "19:53",
+          "commits": 1,
+          "messages": [
+            "room-log: 2件を自動同期"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-20": {
+      "commitCount": 9,
+      "estimatedMinutes": 74,
+      "sessions": [
+        {
+          "start": "00:59",
+          "end": "01:15",
+          "minutes": 16,
+          "commits": 3
+        },
+        {
+          "start": "19:08",
+          "end": "20:07",
+          "minutes": 58,
+          "commits": 6
+        }
+      ],
+      "repos": [
+        {
+          "repo": "study-app",
+          "first": "19:23",
+          "last": "20:05",
+          "commits": 5,
+          "messages": [
+            "progress: 令和2年_令和2年",
+            "history: 令和2年 令和2年 (2026/10/20 19:23)",
+            "history: 令和2年 令和2年 (2026/10/20 19:57)",
+            "問題モード画面のパンくず・リセットボタン行を固定化してスクロールさせない"
+          ]
+        },
+        {
+          "repo": "mirai-journal",
+          "first": "01:14",
+          "last": "20:07",
+          "commits": 2,
+          "messages": [
+            "journals.jsonに日報(dailyReport)・習慣チェック(habits)欄を追加",
+            "ジャーナル履歴ページに月表示のブロック型カレンダーを追加"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "01:15",
+          "last": "01:15",
+          "commits": 2,
+          "messages": [
+            "MJ-002記録: mirai-journalへの日報記録経路+習慣チェック追加",
+            "Merge: MJ-002記録(mirai-journal日報+習慣チェック追加)をmainへ反映"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-21": {
+      "commitCount": 4,
+      "estimatedMinutes": 29,
+      "sessions": [
+        {
+          "start": "19:25",
+          "end": "19:55",
+          "minutes": 29,
+          "commits": 4
+        }
+      ],
+      "repos": [
+        {
+          "repo": "study-app",
+          "first": "19:40",
+          "last": "19:55",
+          "commits": 4,
+          "messages": [
+            "history: 令和2年 令和2年 (2026/10/21 19:40)",
+            "progress: 令和2年_令和2年",
+            "history: 令和2年 令和2年 (2026/10/21 19:55)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-22": {
+      "commitCount": 8,
+      "estimatedMinutes": 43,
+      "sessions": [
+        {
+          "start": "23:51",
+          "end": "00:12",
+          "minutes": 21,
+          "commits": 4
+        },
+        {
+          "start": "19:38",
+          "end": "20:00",
+          "minutes": 22,
+          "commits": 4
+        }
+      ],
+      "repos": [
+        {
+          "repo": "study-app",
+          "first": "19:53",
+          "last": "20:00",
+          "commits": 4,
+          "messages": [
+            "progress: 令和3年_令和3年_1787391559886_433",
+            "history: 令和3年 令和3年 (2026/10/22 19:53)",
+            "history: 令和3年 令和3年 (2026/10/22 20:00)"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "00:06",
+          "last": "00:07",
+          "commits": 2,
+          "messages": [
+            "PTD-090改善B(2回目): 改善A適用後に新規収集されたYouTube14件を判定",
+            "PTD-090改善A(2回目): \"Jean-Claude\"への誤マッチをNOT演算子で除外"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:12",
+          "last": "00:12",
+          "commits": 2,
+          "messages": [
+            "PTD-090改善A(2回目)デプロイ確認・PTD-091新規登録",
+            "Merge: PTD-090改善A(2回目)デプロイ確認+PTD-091新規登録をmainへ反映"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-23": {
+      "commitCount": 3,
+      "estimatedMinutes": 30,
+      "sessions": [
+        {
+          "start": "01:35",
+          "end": "01:50",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "19:32",
+          "end": "19:47",
+          "minutes": 15,
+          "commits": 2
+        }
+      ],
+      "repos": [
+        {
+          "repo": "study-app",
+          "first": "19:47",
+          "last": "19:47",
+          "commits": 2,
+          "messages": [
+            "progress: 令和3年_令和3年_1787391559886_433",
+            "history: 令和3年 令和3年 (2026/10/23 19:47)"
+          ]
+        },
+        {
+          "repo": "English-Speaking-App",
+          "first": "01:50",
+          "last": "01:50",
+          "commits": 1,
+          "messages": [
+            "Lesson 5(Sleep)・Lesson 6(Housework)の英会話レッスン記録を追加"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-24": {
+      "commitCount": 37,
+      "estimatedMinutes": 123,
+      "sessions": [
+        {
+          "start": "00:44",
+          "end": "02:08",
+          "minutes": 84,
+          "commits": 25
+        },
+        {
+          "start": "21:17",
+          "end": "21:57",
+          "minutes": 39,
+          "commits": 12
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:59",
+          "last": "21:57",
+          "commits": 37,
+          "messages": [
+            "調査資料タブを一覧表+チェックボックス形式へ変更、ユーザー思考タブを新設",
+            "Merge: 調査資料タブの一覧表+チェックボックス化、ユーザー思考タブ新設をmainへ反映",
+            "PTD-092記録: 調査資料タブの一覧表+チェックボックス化、CL-045追加",
+            "Merge: PTD-092記録+CL-045をmainへ反映",
+            "feat: 要件定義タブをアプリ開発タブへ再編(①要件定義フェーズ)",
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa'",
+            "fix: 調査資料タブの一覧表をウィンドウ幅いっぱいに表示",
+            "feat: 調査資料タブに「AI最新情報」サブタブを追加"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-25": {
+      "commitCount": 29,
+      "estimatedMinutes": 195,
+      "sessions": [
+        {
+          "start": "23:52",
+          "end": "02:09",
+          "minutes": 137,
+          "commits": 14
+        },
+        {
+          "start": "16:50",
+          "end": "17:18",
+          "minutes": 28,
+          "commits": 10
+        },
+        {
+          "start": "22:04",
+          "end": "22:19",
+          "minutes": 15,
+          "commits": 2
+        },
+        {
+          "start": "23:20",
+          "end": "23:36",
+          "minutes": 15,
+          "commits": 3
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:24",
+          "last": "23:36",
+          "commits": 24,
+          "messages": [
+            "PTD-096〜099の記録漏れ(claude-core-rules.mdルール5/7)を遡及backfill",
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa'",
+            "要件定義チェックリストに「ユーザーの使用ケースから見える必要な機能」を追加(#16)",
+            "credit-log.jsonに2026-08-19以前105件の記録対象外方針を明記",
+            "③機能要件タブを基本設計の下に新設、要件定義#11を分割(セキュリティ/認証方法)",
+            "basic-design-kickoff/functional-requirements-kickoffスキルを新設、new-app-kickoffとチェイン",
+            "PTD-100/101を起票、credit-log.jsonに記録",
+            "④詳細設計タブ+detailed-design-kickoffスキルを新設、③からチェイン"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:07",
+          "last": "23:35",
+          "commits": 5,
+          "messages": [
+            "週次ログ要約: 対象データなし(entries 0件、2026-10-24)",
+            "basic-design-kickoff/functional-requirements-kickoffの起動フレーズを登録",
+            "detailed-design-kickoffの起動フレーズを登録",
+            "test-kickoffの起動フレーズを登録",
+            "ops-kickoff/release-kickoffの起動フレーズを登録"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-26": {
+      "commitCount": 1,
+      "estimatedMinutes": 15,
+      "sessions": [
+        {
+          "start": "00:54",
+          "end": "01:09",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "01:09",
+          "last": "01:09",
+          "commits": 1,
+          "messages": [
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa'"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-27": {
+      "commitCount": 24,
+      "estimatedMinutes": 155,
+      "sessions": [
+        {
+          "start": "00:06",
+          "end": "01:13",
+          "minutes": 66,
+          "commits": 2
+        },
+        {
+          "start": "11:48",
+          "end": "12:14",
+          "minutes": 26,
+          "commits": 6
+        },
+        {
+          "start": "13:20",
+          "end": "13:35",
+          "minutes": 15,
+          "commits": 3
+        },
+        {
+          "start": "18:41",
+          "end": "19:29",
+          "minutes": 48,
+          "commits": 13
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:21",
+          "last": "19:29",
+          "commits": 24,
+          "messages": [
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa'",
+            "subagent-role-orchestrationスキルを新設、ルール18へ役割分担モデルを追記",
+            "PTD-106を起票、credit-log.jsonに記録",
+            "Research/テストの実行役にCodexを選べるよう、ルール18とskillを小さく追記",
+            "サブエージェント化の判断基準を所要時間→独立性に変更、着手前の明言を義務化",
+            "rule18: 重要な判断・結果は別AIによるダブルチェックを挟むルールを追加",
+            "merge: origin/main into designated branch before merging back",
+            "merge: rule18 別AIによるダブルチェックルールをmainへ反映"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-28": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-29": {
+      "commitCount": 1,
+      "estimatedMinutes": 15,
+      "sessions": [
+        {
+          "start": "01:31",
+          "end": "01:46",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "English-Speaking-App",
+          "first": "01:46",
+          "last": "01:46",
+          "commits": 1,
+          "messages": [
+            "英会話レッスンレポート記録: スキマ英会話 E-7 Your Home(住まい)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-30": {
+      "commitCount": 4,
+      "estimatedMinutes": 18,
+      "sessions": [
+        {
+          "start": "20:44",
+          "end": "21:02",
+          "minutes": 18,
+          "commits": 4
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "20:59",
+          "last": "21:02",
+          "commits": 4,
+          "messages": [
+            "要件定義タブに「市場分析(7ステップ)」セクションを追加",
+            "merge: 要件定義タブへの市場分析(7ステップ)セクション追加をmainへ反映",
+            "Research/実装/テストの役割を.claude/agents/*.mdとして定義",
+            "merge: Research/実装/テストのエージェント役割定義ファイルをmainへ反映"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-10-31": {
+      "commitCount": 9,
+      "estimatedMinutes": 119,
+      "sessions": [
+        {
+          "start": "00:41",
+          "end": "02:14",
+          "minutes": 92,
+          "commits": 5
+        },
+        {
+          "start": "11:40",
+          "end": "12:07",
+          "minutes": 27,
+          "commits": 4
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:56",
+          "last": "12:07",
+          "commits": 8,
+          "messages": [
+            "市場分析タブを要件定義と基本設計の間の独立タブへ修正",
+            "merge: 市場分析タブを独立ステージタブへ修正(mainへ反映)",
+            "PTD-111: カテゴリ6(世の中のニーズ・困りごと)681件の課題抽出を調査資料タブに反映",
+            "Merge: PTD-111 社会課題・ニーズタブ新設",
+            "PTD-112: ブログ記事原稿の保存先(blog-articles.json)+気になるキーワードタブに記事作成済み列を追加",
+            "Merge: PTD-112 blog-articles.json + 記事作成列",
+            "PTD-112: ブログ記事2本目(mods解説)をblog-articles.jsonへ追加、記事作成列を反映",
+            "Merge: ブログ記事2本目"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "01:14",
+          "last": "01:14",
+          "commits": 1,
+          "messages": [
+            "data/category6-issues.jsonを新設: カテゴリ6(世の中のニーズ・困りごと)681件全件の課題抽出"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-01": {
+      "commitCount": 24,
+      "estimatedMinutes": 218,
+      "sessions": [
+        {
+          "start": "23:54",
+          "end": "00:42",
+          "minutes": 48,
+          "commits": 4
+        },
+        {
+          "start": "11:17",
+          "end": "11:34",
+          "minutes": 17,
+          "commits": 4
+        },
+        {
+          "start": "12:23",
+          "end": "12:39",
+          "minutes": 15,
+          "commits": 2
+        },
+        {
+          "start": "14:33",
+          "end": "16:51",
+          "minutes": 138,
+          "commits": 14
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:17",
+          "last": "16:30",
+          "commits": 20,
+          "messages": [
+            "PTD-112拡張: 調査資料タブの見出し行固定+気になるキーワードに記事プレビューモーダルを追加",
+            "Merge: 調査資料見出し固定+記事プレビューモーダル",
+            "PTD-113: AI最新情報タブのキュレーション追いつかせをtasks.json/credit-log.jsonへ記録",
+            "Merge: PTD-113記録",
+            "AI最新情報タブに連番ID(No.列、C-xxx)を追加",
+            "Merge: AI最新情報No.列追加",
+            "運用ルール31追加: 標準機能ベース設計+カスタマイズは事前承認必須",
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa'"
+          ]
+        },
+        {
+          "repo": "App-Development-Info",
+          "first": "16:29",
+          "last": "16:51",
+          "commits": 2,
+          "messages": [
+            "図の種類まとめページを追加",
+            "design学習資料に「UI要素の名称集(namethatui.com参照)」を追加"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:09",
+          "last": "00:09",
+          "commits": 1,
+          "messages": [
+            "週次ログ要約: 対象データなし(entries 0件、2026-10-31)"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "00:42",
+          "last": "00:42",
+          "commits": 1,
+          "messages": [
+            "AI最新情報タブのキュレーション追いつかせ: 10/18以降の未キュレーション分140件を追加"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-02": {
+      "commitCount": 18,
+      "estimatedMinutes": 136,
+      "sessions": [
+        {
+          "start": "00:28",
+          "end": "00:43",
+          "minutes": 15,
+          "commits": 2
+        },
+        {
+          "start": "09:46",
+          "end": "10:17",
+          "minutes": 30,
+          "commits": 2
+        },
+        {
+          "start": "11:50",
+          "end": "12:06",
+          "minutes": 16,
+          "commits": 2
+        },
+        {
+          "start": "17:54",
+          "end": "19:10",
+          "minutes": 75,
+          "commits": 12
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:43",
+          "last": "19:10",
+          "commits": 14,
+          "messages": [
+            "PTD-116: UI要素の名称集(namethatui.com参照)追加を記録",
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa'",
+            "AI Labの要件定義・市場分析を記録、タスク起票(REQ-AIL-001, AIL-001)",
+            "Merge remote-tracking branch 'origin/main'",
+            "開発資料タブに「使用システム一覧」サブタブを追加",
+            "PTD-118: 使用システム一覧追加を記録",
+            "開発資料タブに「UI要素名称集」を独立サブタブとして昇格",
+            "デザイン設計フェーズを④詳細設計と⑤テストの間に追加(番号なし)"
+          ]
+        },
+        {
+          "repo": "App-Development-Info",
+          "first": "18:09",
+          "last": "18:25",
+          "commits": 2,
+          "messages": [
+            "使用システム一覧(実績つき)ページを追加",
+            "UI要素名称集を design学習資料のトグルから切り出し"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "10:01",
+          "last": "10:01",
+          "commits": 1,
+          "messages": [
+            "progress-tracker-dashboard日次同期: PTD-113〜116を追加"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "18:40",
+          "last": "18:40",
+          "commits": 1,
+          "messages": [
+            "design-spec-kickoffの起動フレーズを登録"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-03": {
+      "commitCount": 25,
+      "estimatedMinutes": 148,
+      "sessions": [
+        {
+          "start": "00:10",
+          "end": "01:05",
+          "minutes": 55,
+          "commits": 4
+        },
+        {
+          "start": "11:37",
+          "end": "12:07",
+          "minutes": 30,
+          "commits": 11
+        },
+        {
+          "start": "14:03",
+          "end": "14:23",
+          "minutes": 20,
+          "commits": 3
+        },
+        {
+          "start": "20:53",
+          "end": "21:16",
+          "minutes": 23,
+          "commits": 3
+        },
+        {
+          "start": "22:21",
+          "end": "22:42",
+          "minutes": 20,
+          "commits": 4
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:25",
+          "last": "22:42",
+          "commits": 21,
+          "messages": [
+            "Merge remote-tracking branch 'origin/main'",
+            "開発資料のアプリ選択欄を作成日の新しい順(古い順に下へ)で並べる",
+            "AI Labの③機能要件を記録(通知機能・スパム対策2段構えを確定)",
+            "ルール23の確認対象を他アプリの実績・エラーログへ拡大(PTD-121)",
+            "AI Labの④詳細設計を記録(パスワード方式コメント編集・削除、エラーログ機能を反映)",
+            "開発資料タブに「🐞 エラー一覧」を追加(クロスリポジトリ表示)",
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa'",
+            "PTD-114/PTD-058: ServiceNowエクスポートパイプライン停止(OAuth 401)を発見・記録"
+          ]
+        },
+        {
+          "repo": "ai-lab",
+          "first": "00:40",
+          "last": "21:08",
+          "commits": 4,
+          "messages": [
+            "feat: AI Lab 初期スキャフォールドを実装",
+            "feat: パスワード方式のコメント編集・削除とエラーログ機能を追加",
+            "style: モックアップ確定のダーク固定配色・スペーシング変数・フォーカス表示を反映",
+            "Google Fonts(Space Grotesk/Inter)を全ページに読み込み追加"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-04": {
+      "commitCount": 9,
+      "estimatedMinutes": 50,
+      "sessions": [
+        {
+          "start": "23:48",
+          "end": "00:23",
+          "minutes": 35,
+          "commits": 7
+        },
+        {
+          "start": "23:12",
+          "end": "23:27",
+          "minutes": 15,
+          "commits": 2
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:03",
+          "last": "23:27",
+          "commits": 6,
+          "messages": [
+            "市場分析に「リポジショニング分析」を別途管理で追加",
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa'",
+            "TP-006に教訓を追記(URL確定後は常にネットワークモックが必要)",
+            "PTD-114/PTD-058: ServiceNow OAuth 401が2日目も継続していることを確認",
+            "Merge: ServiceNow OAuth 401継続確認(2日目、PTD-114/PTD-058)"
+          ]
+        },
+        {
+          "repo": "ai-lab",
+          "first": "00:11",
+          "last": "00:22",
+          "commits": 2,
+          "messages": [
+            "GAS WebアプリURLを実際のデプロイ先に設定、テストをネットワークモック方式に修正",
+            "GAS側の実際のGitHub書き込みを有効化、書き込み失敗時のエラー返却も追加"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "00:22",
+          "last": "00:22",
+          "commits": 1,
+          "messages": [
+            "progress-tracker-dashboard日次同期: AIL-001・PTD-117〜123を追加"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-05": {
+      "commitCount": 2,
+      "estimatedMinutes": 16,
+      "sessions": [
+        {
+          "start": "00:51",
+          "end": "01:07",
+          "minutes": 16,
+          "commits": 2
+        }
+      ],
+      "repos": [
+        {
+          "repo": "Task-WBS",
+          "first": "01:06",
+          "last": "01:06",
+          "commits": 1,
+          "messages": [
+            "progress-tracker-dashboard日次同期: PTD-124を追加"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "01:07",
+          "last": "01:07",
+          "commits": 1,
+          "messages": [
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa'"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-06": {
+      "commitCount": 2,
+      "estimatedMinutes": 15,
+      "sessions": [
+        {
+          "start": "21:02",
+          "end": "21:17",
+          "minutes": 15,
+          "commits": 2
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "21:17",
+          "last": "21:17",
+          "commits": 2,
+          "messages": [
+            "PTD-114/PTD-058: ServiceNowエクスポート復旧を確認(day3-4、データはまだ空)",
+            "Merge: ServiceNowエクスポート復旧確認(day3-4、PTD-114/PTD-058)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-07": {
+      "commitCount": 41,
+      "estimatedMinutes": 304,
+      "sessions": [
+        {
+          "start": "00:43",
+          "end": "01:48",
+          "minutes": 64,
+          "commits": 6
+        },
+        {
+          "start": "09:45",
+          "end": "11:37",
+          "minutes": 112,
+          "commits": 17
+        },
+        {
+          "start": "16:39",
+          "end": "16:55",
+          "minutes": 15,
+          "commits": 2
+        },
+        {
+          "start": "18:47",
+          "end": "20:41",
+          "minutes": 113,
+          "commits": 16
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:58",
+          "last": "20:41",
+          "commits": 18,
+          "messages": [
+            "マージコンフリクト解消: PTD-120/121のcredit-log遡及追記とservicenow-sub-agentのPTD-114記録を両方保持",
+            "PTD-114: PDI再構築後初の新着2599件をキュレーション、ブログ記事2本(BLOG-003/004)作成",
+            "Merge: PDI再構築後初の新着キュレーション+ブログ記事2本(PTD-114)",
+            "AI LabのGAS実デプロイ動作確認完了を記録、GAS文字コード不具合をCL-053として記録",
+            "AI LabのGA4計測ID設定完了を記録",
+            "AI Lab: AI技術記事4件の実データ投入をtasks.json/credit-log.jsonへ記録",
+            "AI Lab: 記事プレビュー機能の実装をtasks.json/test-patterns.json/credit-log.jsonへ記録",
+            "ルール18に実装着手前のタスク分解・可視化ルールを追加(Spec Kit参考)"
+          ]
+        },
+        {
+          "repo": "ai-lab",
+          "first": "10:55",
+          "last": "19:35",
+          "commits": 14,
+          "messages": [
+            "GAS WebアプリURLを新しいデプロイ先に更新",
+            "chore(ai-lab): log error - [TEST3] 新バージョン再デプロイ後確認",
+            "chore(ai-lab): log error - [TEST4] 文字コード確認テスト",
+            "GAS doPostの日本語文字化け(?に変換される)を修正",
+            "Merge branch 'main' of https://github.com/gurii-gabreh/ai-lab",
+            "動作確認用のテストエントリをdata/error-log.jsonから削除",
+            "chore(ai-lab): log error - [TEST5] 文字コード修正後の最終確認",
+            "GAS GitHub書き込み/読み込みのbase64エンコード処理にUTF-8を明示指定"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "01:05",
+          "last": "19:33",
+          "commits": 8,
+          "messages": [
+            "research-items.jsonの誤消失を復旧、export_research_items.mjsを蓄積一方の設計に修正(PTD-124)",
+            "診断用ログ追加: 情報源ごとにtitle/sourceUrl/dedupKeyのサンプルを1件ログ出力(PTD-124)",
+            "診断用: u_ai_research_itemのスキーマ確認スクリプト追加(PTD-124)",
+            "research-items.json: 11/6新着分から30件をキュレーション(curated 184→214)",
+            "診断用ログ・スキーマ確認スクリプトを削除(原因判明・修正完了のため、PTD-124)",
+            "AI最新情報タブの日次キュレーション: 11/6新着2599件から125件を選定(curated 214→339)",
+            "X(Felo X Research経由)のAI・開発トレンド調査6件をresearch-items.jsonへ追記",
+            "X(Grok経由)のAI・開発トレンド調査7件をresearch-items.jsonへ追記"
+          ]
+        },
+        {
+          "repo": "English-Speaking-App",
+          "first": "11:27",
+          "last": "11:27",
+          "commits": 1,
+          "messages": [
+            "英会話レッスン記録: 仕事・開発アプリについて話すフリートーク回を追加(2026-11-07)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-08": {
+      "commitCount": 22,
+      "estimatedMinutes": 239,
+      "sessions": [
+        {
+          "start": "23:52",
+          "end": "01:22",
+          "minutes": 89,
+          "commits": 8
+        },
+        {
+          "start": "11:38",
+          "end": "13:19",
+          "minutes": 100,
+          "commits": 7
+        },
+        {
+          "start": "20:37",
+          "end": "20:52",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "23:03",
+          "end": "23:38",
+          "minutes": 35,
+          "commits": 6
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:35",
+          "last": "23:38",
+          "commits": 18,
+          "messages": [
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa'",
+            "セッション作業の遡及記録(PTD-125〜128)+AIL-001のstatus修正",
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa' (セッション作業の遡及記録+AIL-001 status修正)",
+            "AI Lab(REQ-AIL-001): 課題管理表に追加の課題7件を記録(ユーザー指摘「少なすぎる、もっとあるだろ」)",
+            "WBSを日付カレンダー形式のガントチャートへ再設計",
+            "Merge branch 'claude/manager-room-cross-repo-tasks-nlk5fa' (WBSをカレンダー形式ガントチャートへ再設計)",
+            "AI Lab(AIL-001): WBSガントチャートで個別表示されるようsubtask(AIL-002〜016)へ分解",
+            "🗓WBSガントチャート: 日付ヘッダーを縦スクロールでも固定表示し、月行を追加"
+          ]
+        },
+        {
+          "repo": "ai-lab",
+          "first": "20:52",
+          "last": "23:34",
+          "commits": 3,
+          "messages": [
+            "ホスティング方針変更の経緯を記録: GitHub PagesからXサーバーへ",
+            "デプロイ先をGitHub PagesからXサーバー(FTPS)へ変更",
+            "fix: FTP-Deploy-Actionのタグ指定を修正(v4.3.6)"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:07",
+          "last": "00:07",
+          "commits": 1,
+          "messages": [
+            "週次ログ要約: 対象データなし(entries 0件、2026-11-07)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-09": {
+      "commitCount": 16,
+      "estimatedMinutes": 84,
+      "sessions": [
+        {
+          "start": "23:53",
+          "end": "01:02",
+          "minutes": 69,
+          "commits": 15
+        },
+        {
+          "start": "09:34",
+          "end": "09:49",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:28",
+          "last": "01:02",
+          "commits": 11,
+          "messages": [
+            "PTD-126: Grok経由のX調査、ハーネス/マルチエージェント組織/クリエイティブ制作/高速モデルの4件を追加キュレーション",
+            "Merge: PTD-126 Grok経由調査4件追加キュレーション",
+            "CL-057: 大規模自律Harness構想時の承認待ち無音停止リスクとガードレール方針を記録",
+            "Merge: CL-057 大規模Harness構想の方針記録",
+            "常時稼働Leadパターンを不採用と決定、CL-057とsubagent-role-orchestrationスキルに記録",
+            "Merge: 常時稼働Leadパターン不採用の記録",
+            "AI基本設定: subagent-role-orchestrationスキル登録に常時稼働Lead不採用の追記",
+            "Merge: AI基本設定へ常時稼働Lead不採用を追記"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "00:08",
+          "last": "09:49",
+          "commits": 4,
+          "messages": [
+            "category 11(開発の失敗談・よくあるエラー)の候補情報源を検証スクリプトへ追加",
+            "category 11(開発の失敗談・よくあるエラー)を追加",
+            "X(Grok経由)のAI・開発トレンド調査4件をresearch-items.jsonへ追記",
+            "AI最新情報タブの日次キュレーション: 11/7新着ServiceNow分63件から8件を選定(curated 356→364)"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "00:15",
+          "last": "00:15",
+          "commits": 1,
+          "messages": [
+            "progress-tracker-dashboardとの日次同期: ai-lab subtask 16件・PTD-125〜128を追加"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-10": {
+      "commitCount": 3,
+      "estimatedMinutes": 15,
+      "sessions": [
+        {
+          "start": "00:05",
+          "end": "00:20",
+          "minutes": 15,
+          "commits": 3
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:20",
+          "last": "00:20",
+          "commits": 2,
+          "messages": [
+            "PTD-114: ServiceNow新着63件から8件キュレーション+BLOG-015作成、相談を解消",
+            "Merge: ServiceNow新着キュレーション+BLOG-015(PTD-114)"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "00:20",
+          "last": "00:20",
+          "commits": 1,
+          "messages": [
+            "PTD-129(レビュー待ち機能新設)をprogress-tracker-dashboardグループへ追加"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-11": {
+      "commitCount": 3,
+      "estimatedMinutes": 32,
+      "sessions": [
+        {
+          "start": "00:03",
+          "end": "00:18",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "01:11",
+          "end": "01:28",
+          "minutes": 17,
+          "commits": 2
+        }
+      ],
+      "repos": [
+        {
+          "repo": "English-Speaking-App",
+          "first": "01:26",
+          "last": "01:28",
+          "commits": 2,
+          "messages": [
+            "英会話レッスン記録: 体調と今日の出来事のフレーズ練習＋フリートーク回を追加(2026-11-11)",
+            "英会話レッスン記録: 2026-11-11分の日付を実施日の2026-11-10へ修正(ユーザー確認済み)"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "00:18",
+          "last": "00:18",
+          "commits": 1,
+          "messages": [
+            "PTD-130/131(AI情報ルーティン無効化・マネージャールーム週次ローテーション)をprogress-tracker-dashboardグループへ追加"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-12": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-13": {
+      "commitCount": 16,
+      "estimatedMinutes": 32,
+      "sessions": [
+        {
+          "start": "01:06",
+          "end": "01:38",
+          "minutes": 32,
+          "commits": 16
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "01:22",
+          "last": "01:38",
+          "commits": 12,
+          "messages": [
+            "PTD-132: AI最新情報・社会課題タブの未反映分一括キュレーションを記録(完了確認待ち)",
+            "Merge: PTD-132記録",
+            "PTD-126: Grok経由4件の追加キュレーションを記録(計21件)",
+            "Merge: PTD-126 Grok 4件追加の記録",
+            "PTD-126: Felo経由2件追加とキュレーション基準の拡張を記録(計23件)",
+            "Merge: PTD-126 Felo 2件追加の記録",
+            "PTD-131完了: CLAUDE.md定期確認トリガーも新ルームへ付け替え",
+            "Merge: PTD-131完了、CLAUDE.md定期確認トリガーの新ルーム移行"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "01:21",
+          "last": "01:36",
+          "commits": 4,
+          "messages": [
+            "research-items 24件キュレーション+category6-issuesへ未収録113件を追加",
+            "X(Grok経由)調査結果4件をキュレーション済み項目として追加(2026-11-13)",
+            "Felo経由の調査結果2件を、報道・公式での裏付け確認済み項目として追加(2026-11-11調査分)",
+            "カテゴリ定義に8〜11を追加(export処理とresearch-items.jsonのcategories)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-14": {
+      "commitCount": 6,
+      "estimatedMinutes": 46,
+      "sessions": [
+        {
+          "start": "01:16",
+          "end": "02:02",
+          "minutes": 46,
+          "commits": 6
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "01:32",
+          "last": "02:02",
+          "commits": 5,
+          "messages": [
+            "Merge: ルール28のRoutine記述をID非依存に",
+            "スマホ表示の崩れを修正: サブタブを横スクロール1行に、絞り込み欄を縦並びに(PTD-133)",
+            "Merge: スマホ表示崩れ修正(PTD-133)",
+            "絞り込み欄と更新日・件数の情報行を折りたたみ式に(スマホは初期で閉じる)(PTD-134)",
+            "Merge: 絞り込み欄・情報行の折りたたみ(PTD-134)"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "01:31",
+          "last": "01:31",
+          "commits": 1,
+          "messages": [
+            "PTD-131を完了へ更新・PTD-132を追加(progress-tracker-dashboardのtasks.jsonとの日次同期)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-15": {
+      "commitCount": 9,
+      "estimatedMinutes": 87,
+      "sessions": [
+        {
+          "start": "23:51",
+          "end": "00:06",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "01:13",
+          "end": "01:38",
+          "minutes": 25,
+          "commits": 2
+        },
+        {
+          "start": "12:07",
+          "end": "12:23",
+          "minutes": 15,
+          "commits": 3
+        },
+        {
+          "start": "13:23",
+          "end": "13:38",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "23:41",
+          "end": "23:58",
+          "minutes": 17,
+          "commits": 2
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "12:23",
+          "last": "23:58",
+          "commits": 5,
+          "messages": [
+            "AIL-016: 表紙の実装・本番公開を記録(完了確認待ち)",
+            "Merge: AIL-016記録",
+            "PTD-135: 新規アプリ構想「あとで見るメモ」の構想ルーム立ち上げを記録",
+            "PTD-046: ServiceNow調査結果 相談ルーム(常設)の作成を記録",
+            "PTD-126: Grok/Felo調査結果の常設取り込みルーム作成を記録"
+          ]
+        },
+        {
+          "repo": "ai-lab",
+          "first": "01:38",
+          "last": "12:22",
+          "commits": 2,
+          "messages": [
+            "feat: トップページの表紙をClaude Designモックアップどおりに作り直す(AIL-016)",
+            "Merge: トップページの表紙をモックアップどおりに作り直す(AIL-016)"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:06",
+          "last": "00:06",
+          "commits": 1,
+          "messages": [
+            "週次ログ要約: 対象データなし(entries 0件、2026-11-14)"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "01:28",
+          "last": "01:28",
+          "commits": 1,
+          "messages": [
+            "PTD-133/134(スマホ表示修正・折りたたみ)をprogress-tracker-dashboardグループへ追加(日次同期)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-16": {
+      "commitCount": 10,
+      "estimatedMinutes": 45,
+      "sessions": [
+        {
+          "start": "00:01",
+          "end": "00:46",
+          "minutes": 45,
+          "commits": 10
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:16",
+          "last": "00:46",
+          "commits": 5,
+          "messages": [
+            "PTD-113: ユーザー確認により完了に更新",
+            "AIL-015: 作品集は既存アプリを載せず専用作品のみとするユーザー決定を記録",
+            "PTD-114: ユーザー確認により完了に更新",
+            "ルール18追記: 調べられないサイトはCodexへ依頼する",
+            "PTD-136: AI最新情報に読み取り専用の⭐おすすめ列を追加"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "00:16",
+          "last": "00:46",
+          "commits": 3,
+          "messages": [
+            "progress-tracker-dashboard同期: PTD-113を完了に更新",
+            "progress-tracker-dashboard同期: PTD-114を完了に更新",
+            "progress-tracker-dashboard同期: PTD-136を追加"
+          ]
+        },
+        {
+          "repo": "ai-lab",
+          "first": "00:24",
+          "last": "00:24",
+          "commits": 1,
+          "messages": [
+            "表紙WORKSパネルの文言から既存アプリ名を外す(AIL-015/016)"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "00:27",
+          "last": "00:27",
+          "commits": 1,
+          "messages": [
+            "PTD-136: キュレーション時の⭐おすすめ(recommended)を追加"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-17": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-18": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-19": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-20": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-21": {
+      "commitCount": 31,
+      "estimatedMinutes": 347,
+      "sessions": [
+        {
+          "start": "09:39",
+          "end": "11:36",
+          "minutes": 116,
+          "commits": 13
+        },
+        {
+          "start": "12:26",
+          "end": "13:16",
+          "minutes": 49,
+          "commits": 4
+        },
+        {
+          "start": "14:10",
+          "end": "14:25",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "20:38",
+          "end": "23:25",
+          "minutes": 167,
+          "commits": 13
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "09:54",
+          "last": "21:39",
+          "commits": 17,
+          "messages": [
+            "PTD-137: 11/08のWBS改修5件(AI Lab構想ルーム)のtasks.json記録漏れを遡及記録",
+            "PTD-138: アプリ作成ルームごとの深夜のtasks.json一括記録を標準化",
+            "ルール14の4追記: 記録(tasks.json/credit-log/Task-WBS)は深夜の定期処理で一括して行う",
+            "new-app-kickoff手順3a: 計画のmetadataを主材料にする方針を追記(ルール14の4・2026-11-21追記に合わせる)",
+            "claude-core-rules: 句点の抜けを修正(a0f5f83の追記部分)",
+            "ルール14の2追記: その場で決めてほしい相談は選択肢の画面(AskUserQuestion)で出す",
+            "ルール14の4追記: 計画タブの説明欄に詳細を書く・完了項目は深夜の記録後に削除",
+            "計画タブの完了項目をtasks.jsonへ記録: PTD-139・PTD-140・CVB-003を追加、AIL-015に履歴追記"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "13:16",
+          "last": "22:18",
+          "commits": 4,
+          "messages": [
+            "research-items.json: sysId重複10組を1件に統合し、エクスポートでも自動で重複を除く",
+            "Felo X Research調査結果(2026-11-21貼り付け)から裏付け確認済み2件を追加",
+            "Felo調査結果(11/21分)の裏付け未確認9トピックを記事ネタ候補として追加",
+            "AIBL(日本語AIニュース)を収集元に追加(公式MCPのlist_news、タイトル・URL・公開日のみ)"
+          ]
+        },
+        {
+          "repo": "Task-WBS",
+          "first": "09:54",
+          "last": "11:33",
+          "commits": 3,
+          "messages": [
+            "progress-tracker-dashboard同期: PTD-137を追加",
+            "progress-tracker-dashboard同期: PTD-138を追加",
+            "progress-tracker-dashboard同期: PTD-139・PTD-140・CVB-003を追加(完了)"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "11:07",
+          "last": "12:48",
+          "commits": 3,
+          "messages": [
+            "サイドパネル: ⌨️コマンド一覧タブを新設し、タスク抽出の表示を非表示に",
+            "コマンド一覧: Claude Codeの「計画」欄の件名を読み込み、クリックで入力欄へ挿入(CVB-004)",
+            "コマンド一覧: 折りたたみ(計画のタスク・定例文・スキル文言)の開閉状態を保存・復元"
+          ]
+        },
+        {
+          "repo": "ai-lab",
+          "first": "21:31",
+          "last": "23:25",
+          "commits": 2,
+          "messages": [
+            "robots.txtを追加し、AI学習への利用を拒否(検索のクロールは許可のまま)",
+            "robots.txtのコメントを英語化(文字化け対策、設定内容は変更なし)"
+          ]
+        },
+        {
+          "repo": "gurii-gabreh.github.io",
+          "first": "22:36",
+          "last": "22:55",
+          "commits": 2,
+          "messages": [
+            "robots.txtを追加し、GitHub Pages配下の全アプリでAI学習への利用を拒否",
+            "トップページ用の空のindex.htmlを追加(READMEがトップに表示されないようにする)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-22": {
+      "commitCount": 10,
+      "estimatedMinutes": 91,
+      "sessions": [
+        {
+          "start": "11:17",
+          "end": "11:56",
+          "minutes": 39,
+          "commits": 3
+        },
+        {
+          "start": "13:11",
+          "end": "13:48",
+          "minutes": 37,
+          "commits": 6
+        },
+        {
+          "start": "21:13",
+          "end": "21:28",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "13:26",
+          "last": "13:48",
+          "commits": 6,
+          "messages": [
+            "スプレッドシート「実装進捗管理シート」と同期用GASの廃止を記録",
+            "ダッシュボード: スプレッドシート廃止に伴いGAS経由の操作8つを非表示・呼び出し停止",
+            "ルール13: 廃止したスプレッドシート「実装進捗管理シート」をナレッジ確認URL一覧から削除",
+            "シート廃止の記録を訂正: ai-research-radarのGemini用GASは継続しシートを今も使う",
+            "AGENTS.md(全AI共通の入口)とルール34(情報の置き場と更新ルール)を追加",
+            "課題をtasks.jsonの各タスクのissuesに一本化(既存76件を移行)、課題管理表はアプリ別に集約表示"
+          ]
+        },
+        {
+          "repo": "English-Speaking-App",
+          "first": "11:32",
+          "last": "11:56",
+          "commits": 2,
+          "messages": [
+            "レッスン記録追加: 2026-11-22 Daily English Practice and Future Plans(講師Alex、約25分)",
+            "ChatGPT講師プロンプト: 全レッスン15分(トピック約10分+フリートーク約5分)と進め方の希望4点を追加"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "11:45",
+          "last": "21:28",
+          "commits": 2,
+          "messages": [
+            "コマンド一覧: 計画のタスクをステータス順→タスクID順に並べ替え(CVB-006)",
+            "room-log: 17件を自動同期"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-23": {
+      "commitCount": 5,
+      "estimatedMinutes": 93,
+      "sessions": [
+        {
+          "start": "23:49",
+          "end": "00:04",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "19:20",
+          "end": "20:08",
+          "minutes": 48,
+          "commits": 2
+        },
+        {
+          "start": "21:13",
+          "end": "21:28",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "23:11",
+          "end": "23:26",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:04",
+          "last": "23:26",
+          "commits": 4,
+          "messages": [
+            "ChatGPT/Codexの要件定義をClaude Codeへ渡す仕組み: data/inbox・実装引き継ぎプロンプトのルール化",
+            "ルール34追記: Claude側で要件定義を起動されたら、ChatGPTのProject「アプリ開発」でできることと流れを最初に案内する",
+            "ChatGPTの音声相談用Projectを2つ追加: ServiceNow相談・実績相談の指示文",
+            "ChatGPT Project「実績相談」を「相談(実績・ナレッジ活用)」に差し替え"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "21:28",
+          "last": "21:28",
+          "commits": 1,
+          "messages": [
+            "room-log: 2件を自動同期"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-24": {
+      "commitCount": 1,
+      "estimatedMinutes": 15,
+      "sessions": [
+        {
+          "start": "21:13",
+          "end": "21:28",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "claude-voice-bridge",
+          "first": "21:28",
+          "last": "21:28",
+          "commits": 1,
+          "messages": [
+            "room-log: 1件を自動同期"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-25": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-26": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-27": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-28": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-29": {
+      "commitCount": 9,
+      "estimatedMinutes": 63,
+      "sessions": [
+        {
+          "start": "23:53",
+          "end": "00:08",
+          "minutes": 15,
+          "commits": 2
+        },
+        {
+          "start": "22:59",
+          "end": "23:48",
+          "minutes": 48,
+          "commits": 7
+        }
+      ],
+      "repos": [
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "23:16",
+          "last": "23:26",
+          "commits": 4,
+          "messages": [
+            "⭐AIおすすめのルールを社会課題(category6-issues.json)等へ展開",
+            "Anthropic Newsの収集を修復: クラス名に頼らない読み取り方へ変更",
+            "情報源: Moz BlogのRSSを公式の新URLへ差し替え、EPIを除外",
+            "setup_rest_messages: 指定した項目だけ既存のendpointを書き換えるENDPOINT_OVERRIDESを追加(Moz)"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "23:14",
+          "last": "23:48",
+          "commits": 3,
+          "messages": [
+            "ChatGPTのGitHub連携: アプリ開発の指示文にGitHub最新優先を追加、音声中も読めることを記録",
+            "⭐AIおすすめ列を調査資料の5つの表へ展開(AI最新情報のPTD-136と同じルール)",
+            "plugin-rolloutスキルに「クラウドのルームでは効かない」注意書きを追加"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:08",
+          "last": "00:08",
+          "commits": 2,
+          "messages": [
+            "週次ログ要約: 2026-11-21分(entries 8件)",
+            "週次ログ要約: 対象データなし(entries 0件、2026-11-28)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-11-30": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-01": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-02": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-03": {
+      "commitCount": 6,
+      "estimatedMinutes": 68,
+      "sessions": [
+        {
+          "start": "00:04",
+          "end": "01:13",
+          "minutes": 68,
+          "commits": 6
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:19",
+          "last": "01:13",
+          "commits": 6,
+          "messages": [
+            "マネージャールーム作り直し(12/03): 12/03分の要約と引き継ぎ一覧(27件)を記録",
+            "あとで見るメモ構想ルーム: 深夜記録Routineを停止し、その都度記録へ変更(PTD-135・PTD-138)",
+            "PTD-126: Feloルームの深夜記録Routineを停止し、処理の都度記録する運用へ変更",
+            "AI Lab構想ルーム: 深夜記録Routineを停止し、その都度記録へ変更(PTD-138・AIL-001)",
+            "PTD-126: Grok取り込みルームの深夜記録Routineを停止し、処理の都度記録する運用へ変更",
+            "PTD-126: 記録方式の質問の共通ルール化をマネージャールームへ依頼したことを記録"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-04": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-05": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-06": {
+      "commitCount": 6,
+      "estimatedMinutes": 66,
+      "sessions": [
+        {
+          "start": "23:52",
+          "end": "00:07",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "11:38",
+          "end": "12:30",
+          "minutes": 51,
+          "commits": 5
+        }
+      ],
+      "repos": [
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:07",
+          "last": "12:30",
+          "commits": 4,
+          "messages": [
+            "週次ログ要約: 対象データなし(entries 0件、2026-12-05)",
+            "計画のタスクとは別に「tasks.jsonの未完了を読み込む」ボタンを追加(PC拡張・スマホ版)",
+            "スキル呼び出し文言に【スマホ要約】(mobile-summary)を追加",
+            "スマホ版: 未完了タスクを専用タブ「🗂 未完了タスク」に分離"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "11:53",
+          "last": "12:02",
+          "commits": 2,
+          "messages": [
+            "room-recordsスキルを新設: 表記・計画タブ・深夜記録・タスクIDの一意採番・ルーム作り直し手順",
+            "mobile-summaryスキルを新設(【スマホ要約】で短いまとめを出す)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-07": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-08": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-09": {
+      "commitCount": 2,
+      "estimatedMinutes": 18,
+      "sessions": [
+        {
+          "start": "21:11",
+          "end": "21:29",
+          "minutes": 18,
+          "commits": 2
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "21:26",
+          "last": "21:26",
+          "commits": 1,
+          "messages": [
+            "CLAUDE.md共通ルールを短縮(約2.3万字→約4,700字)し、手順をスキルへ・経緯を詳細ファイルへ移設"
+          ]
+        },
+        {
+          "repo": "mirai-journal",
+          "first": "21:29",
+          "last": "21:29",
+          "commits": 1,
+          "messages": [
+            "ChatGPT面談・手入力の記録経路を追加(指示文・ひな形・記録元sourceの項目)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-10": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-11": {
+      "commitCount": 1,
+      "estimatedMinutes": 15,
+      "sessions": [
+        {
+          "start": "20:47",
+          "end": "21:02",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "21:02",
+          "last": "21:02",
+          "commits": 1,
+          "messages": [
+            "マネージャールーム作り直し準備: 未完了を全てtasks.jsonへ登録(PTD-161〜172)、引き継ぎ一覧を記録"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-12": {
+      "commitCount": 7,
+      "estimatedMinutes": 52,
+      "sessions": [
+        {
+          "start": "10:25",
+          "end": "10:57",
+          "minutes": 31,
+          "commits": 3
+        },
+        {
+          "start": "19:46",
+          "end": "20:08",
+          "minutes": 21,
+          "commits": 4
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "10:40",
+          "last": "20:08",
+          "commits": 7,
+          "messages": [
+            "要件定義: REQ-SNK-001 SN Check & Knowledge(PTD-160)の18項目・懸念照合を登録",
+            "ブログ: BLOG-001・002にSNS投稿文(snsPost)を追加し、全15本にそろえた",
+            "基本設計: REQ-SNK-001(PTD-160)の1〜3問を記録(全体構成・機能割当・基盤、保存履歴モーダルを追加)",
+            "基本設計: REQ-SNK-001(PTD-160)の4〜8問を記録(テスト方針・構造・外部/内部のつなぎ方・データの形)",
+            "基本設計: REQ-SNK-001(PTD-160)の9〜12問を記録し完了、設計判断をCL-072に、PTD-160の経緯を更新",
+            "PTD-160: repo欄をsn-check-knowledgeへ変更(ユーザー承認)、次の作業をナレッジ登録に更新",
+            "tasks.json: knownRepos にsn-check-knowledgeを追加(PTD-160のrepo変更で表示分類が📝調査扱いにならないように)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-13": {
+      "commitCount": 9,
+      "estimatedMinutes": 52,
+      "sessions": [
+        {
+          "start": "23:51",
+          "end": "00:44",
+          "minutes": 52,
+          "commits": 9
+        }
+      ],
+      "repos": [
+        {
+          "repo": "sn-check-knowledge",
+          "first": "00:09",
+          "last": "00:44",
+          "commits": 5,
+          "messages": [
+            "ナレッジ: data/knowledge.jsonを新規作成し、MID Serverの導入準備・インストール・アンインストールの3件を登録",
+            "ナレッジ: Edge Encryptionの2件(KN-004 仕組み・種類・制限、KN-005 構成・要件・運用)を登録",
+            "ナレッジ: KN-006 MID Serverが自動アップグレードされないときの原因と対処(3事例)を登録",
+            "ナレッジ: KN-007 ITILの理解(変更管理とリリース管理の違い・ITSMの本質・プロセスと機能)を登録",
+            "ナレッジ: KN-008 変更管理とリリース管理の連携(ITIL Intermediate RCV講義メモ)を登録"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:09",
+          "last": "00:44",
+          "commits": 3,
+          "messages": [
+            "PTD-160: ナレッジKN-001〜003登録を記録、基本設計8番にknowledge.jsonの2項目追加を追記",
+            "PTD-160: ナレッジKN-004〜006の登録と画像削除の経過を記録",
+            "PTD-160: ナレッジKN-004〜008の登録経緯を記録"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:06",
+          "last": "00:06",
+          "commits": 1,
+          "messages": [
+            "週次ログ要約: 対象データなし(entries 0件、2026-12-12)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-14": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-15": {
+      "commitCount": 3,
+      "estimatedMinutes": 21,
+      "sessions": [
+        {
+          "start": "00:12",
+          "end": "00:34",
+          "minutes": 21,
+          "commits": 3
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:27",
+          "last": "00:34",
+          "commits": 3,
+          "messages": [
+            "PTD-173を起票: Service Portalのページ作成と自作ウィジェットでのリンク追加をPDIで検証",
+            "PTD-173: Developer Agreement原文の確認結果を記録(PDI未接続、規約の懸念をユーザーへ相談中)",
+            "PDIのホスト名を公開リポジトリから伏せ字に置き換え(Developer Agreement 5.2: PDIのURLは機密情報扱い)、PTD-173に規約確認後のユーザー回答を記録"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-16": {
+      "commitCount": 13,
+      "estimatedMinutes": 58,
+      "sessions": [
+        {
+          "start": "00:32",
+          "end": "01:30",
+          "minutes": 58,
+          "commits": 13
+        }
+      ],
+      "repos": [
+        {
+          "repo": "sn-check-knowledge",
+          "first": "00:57",
+          "last": "01:30",
+          "commits": 9,
+          "messages": [
+            "ナレッジ: KN-009 Employee Centerのクイックリンクでポータルにリンクを追加する方法を登録",
+            "ナレッジ: KN-010 ウィジェットとウィジェットインスタンスの違い・オプションの見方・リンクと表示文字の探し方を登録",
+            "ナレッジ: KN-011 変数セット内の変数はカタログアイテム側のカタログUIポリシーで直接指定できる、を登録",
+            "チェック項目の雛形: data/template.jsonを新規作成し、実装にIMP-001(ポータル内URLは/sp?より前を削除)を追加",
+            "チェック項目: 設計にDES-001、実装にIMP-002(環境ごとに変わる値はシステムプロパティから呼び出す)を追加",
+            "チェック項目: リリースにREL-001(XML移送が必要なデータが無いか)を追加",
+            "チェック項目: リリースにREL-002(リリース後に手動で変更が必要な項目が無いか)を追加",
+            "ナレッジ: KN-012 カタログアイテムのAvailable For/Not Available Forを登録"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:47",
+          "last": "01:16",
+          "commits": 4,
+          "messages": [
+            "PTD-173: Basic認証登録後のREST読み取りが401となった結果を記録(原因未特定、ユーザー確認中)",
+            "PTD-160: ナレッジKN-009〜011とチェック項目雛形(template.json)の追加を記録",
+            "ルール31に追記: ServiceNowの質問にはまずOOTBかどうかを調べ【OOTB判定】【根拠】【回答】で答える",
+            "PTD-160: チェック項目REL-001・002の追加とルール31追記を記録"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-17": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-18": {
+      "commitCount": 18,
+      "estimatedMinutes": 71,
+      "sessions": [
+        {
+          "start": "00:14",
+          "end": "01:10",
+          "minutes": 56,
+          "commits": 17
+        },
+        {
+          "start": "21:06",
+          "end": "21:21",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "sn-check-knowledge",
+          "first": "00:29",
+          "last": "01:10",
+          "commits": 11,
+          "messages": [
+            "チェック項目: タイトル「進め方・進捗」(PRJ)を追加し、PRJ-001(Teams・メール等の要件連絡も確認)を登録",
+            "チェック項目: 実装にIMP-003(グループ新規作成時のロール確認)・IMP-004(グループ移行時のロール設定要否の確認)を追加",
+            "チェック項目: 実装にIMP-005(ワークフロー承認処理のNameは承認ステージに表示され翻訳不可)を追加",
+            "ナレッジ: KN-013 ワークフロー承認処理のNameは承認ステージに表示され翻訳不可(注意点)を登録",
+            "チェック項目: 実装にIMP-006(欄を実装したときの日本語翻訳の要否と設定の確認)を追加",
+            "チェック項目: 要件定義にREQ-001(英語の欄名・メッセージは機械翻訳でよいか指定文言をもらうか)を追加",
+            "ナレッジ: KN-014 更新セットのプレビュー問題の操作の意味を登録(キーワード「リリース」)",
+            "ナレッジ: KN-014によく出るプレビューエラー2件(Found a local update that is newer/Could not find a table field)の意味と対応を追記"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:29",
+          "last": "21:21",
+          "commits": 7,
+          "messages": [
+            "REQ-SNK-001基本設計2・8・9番にタイトル6つ化を追記、PTD-160にKN-012・TST-001・PRJ-001を記録",
+            "PTD-160: チェック項目IMP-003〜005の追加を記録",
+            "PTD-160: KN-013・IMP-006・REQ-001の追加を記録、雛形件数の誤記を訂正",
+            "REQ-SNK-001: 機能⑦実装の注意ページ(キーワードのボタンで注意を表示)を要件・基本設計に追記",
+            "PTD-160: KN-014の登録を記録",
+            "PTD-160: 参考コードKN-015〜019の登録を記録",
+            "機能要件: REQ-SNK-001(PTD-160)の③機能要件2問を記録し完了(通知は画面内のみ、AI操作の承認の流れ)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-19": {
+      "commitCount": 8,
+      "estimatedMinutes": 90,
+      "sessions": [
+        {
+          "start": "01:01",
+          "end": "02:11",
+          "minutes": 70,
+          "commits": 5
+        },
+        {
+          "start": "23:35",
+          "end": "23:55",
+          "minutes": 20,
+          "commits": 3
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "01:29",
+          "last": "23:55",
+          "commits": 6,
+          "messages": [
+            "詳細設計: REQ-SNK-001(PTD-160)の④詳細設計1〜4問を記録(役割分担・データの流れ・やり取りの中身・データの形とキーワード)",
+            "詳細設計: REQ-SNK-001の④詳細設計5〜9問を仮決めで記録(仮版を土日で動かすため、ユーザー了承)",
+            "PTD-174を起票: SN Check & Knowledge 仮版①(見るだけ版)の作成を記録",
+            "要件定義: interviewChecklistにビジネスアナリシス(BABOK v3)の6観点の見直し手順を追加",
+            "ビジネスアナリシス観点: concept-logにCL-073(BABOK 6エリア→確認項目への落とし込み事例)、new-app-kickoffに見直し手順2aを追加",
+            "ルール15に追記: 要件定義・機能追加・改修では表面的な要望でなく本当の問題を見極める"
+          ]
+        },
+        {
+          "repo": "English-Speaking-App",
+          "first": "01:16",
+          "last": "01:16",
+          "commits": 1,
+          "messages": [
+            "英会話レッスン記録(2026-12-19 Talking About Your Day and Future Plans)を追加"
+          ]
+        },
+        {
+          "repo": "sn-check-knowledge",
+          "first": "02:11",
+          "last": "02:11",
+          "commits": 1,
+          "messages": [
+            "仮版①(見るだけ版)を作成: 案件一覧・チェックシート(お試し表示)・ナレッジ検索・実装の注意ページ"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-20": {
+      "commitCount": 6,
+      "estimatedMinutes": 39,
+      "sessions": [
+        {
+          "start": "23:51",
+          "end": "00:06",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "11:57",
+          "end": "12:22",
+          "minutes": 24,
+          "commits": 5
+        }
+      ],
+      "repos": [
+        {
+          "repo": "sn-check-knowledge",
+          "first": "12:12",
+          "last": "12:22",
+          "commits": 3,
+          "messages": [
+            "チェック項目: ビジネスアナリシス(BABOK)と本当の問題の見極めの7項目を追加(PRJ-002・REQ-002〜006・REL-003)",
+            "チェック項目: テストにTST-002(UT仕様書はマトリックス表→条件の一覧→仕様書の順)・TST-003(STも同様)を追加",
+            "仮版②(保存版)を作成: GAS経由の案件作成・チェック保存・保存履歴・ナレッジ追加、関連ナレッジの呼び出し"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "12:12",
+          "last": "12:22",
+          "commits": 2,
+          "messages": [
+            "PTD-160: BA観点のチェック項目7件の追加と、チェックシートの読み方の設計変更(基本設計1・7番)を記録",
+            "PTD-174: 仮版②保存版の作成を記録"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:06",
+          "last": "00:06",
+          "commits": 1,
+          "messages": [
+            "週次ログ要約: 対象データなし(entries 0件、2026-12-19)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-21": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-22": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-23": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-24": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-25": {
+      "commitCount": 1,
+      "estimatedMinutes": 15,
+      "sessions": [
+        {
+          "start": "22:59",
+          "end": "23:14",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "23:14",
+          "last": "23:14",
+          "commits": 1,
+          "messages": [
+            "PTD-169: ai-configのルーティン一覧を実際の状態に更新 / PTD-175: 新規相談文面とChatGPT『アプリ開発』指示文にBABOK観点と本当の問題の見極めを追加"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-26": {
+      "commitCount": 3,
+      "estimatedMinutes": 25,
+      "sessions": [
+        {
+          "start": "21:51",
+          "end": "22:16",
+          "minutes": 25,
+          "commits": 3
+        }
+      ],
+      "repos": [
+        {
+          "repo": "study-app",
+          "first": "22:06",
+          "last": "22:16",
+          "commits": 3,
+          "messages": [
+            "feat: add separate ChatGPT 基本情報試験Ver2 and home entry",
+            "fix(fe-ver2): grade on choice click and reference original manga PNG",
+            "fix(fe-ver2): use browser history and prepare original screenshot upload folder"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-27": {
+      "commitCount": 29,
+      "estimatedMinutes": 224,
+      "sessions": [
+        {
+          "start": "23:46",
+          "end": "01:17",
+          "minutes": 90,
+          "commits": 6
+        },
+        {
+          "start": "09:05",
+          "end": "11:04",
+          "minutes": 119,
+          "commits": 22
+        },
+        {
+          "start": "12:49",
+          "end": "13:04",
+          "minutes": 15,
+          "commits": 1
+        }
+      ],
+      "repos": [
+        {
+          "repo": "study-app",
+          "first": "00:49",
+          "last": "11:04",
+          "commits": 26,
+          "messages": [
+            "fix: upload original ChatGPT manga infographic PNG for FE Ver2 question 23",
+            "Add FE 2024 Q24 manga and annual test navigation",
+            "Add FE 2024 Q25 broadcast address manga",
+            "Add FE 2024 Q26 email protocols and Q27 broken windows manga",
+            "Add FE 2024 Q28 envelope encryption and study workflow handoff",
+            "Add FE 2024 Q29 CPSF manga",
+            "Add FE 2024 Q31 false negative manga",
+            "Add FE 2024 Q32 steganography and Q33 SQL injection prevention manga"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "00:01",
+          "last": "00:01",
+          "commits": 1,
+          "messages": [
+            "週次ログ要約: 対象データなし(entries 0件、2026-12-26)"
+          ]
+        },
+        {
+          "repo": "mirai-journal",
+          "first": "11:01",
+          "last": "11:01",
+          "commits": 1,
+          "messages": [
+            "「明日やること」ページ+Googleカレンダー登録+完了チェックを追加(MJ-005)"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "13:04",
+          "last": "13:04",
+          "commits": 1,
+          "messages": [
+            "daily-maxim(格言通知サイト)のコードを一時退避"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-28": {
+      "commitCount": 22,
+      "estimatedMinutes": 134,
+      "sessions": [
+        {
+          "start": "01:19",
+          "end": "01:34",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "09:34",
+          "end": "09:49",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "11:10",
+          "end": "12:55",
+          "minutes": 104,
+          "commits": 20
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "09:49",
+          "last": "12:55",
+          "commits": 12,
+          "messages": [
+            "PTD-160: 古くなっていたnextActionを現状(④の仮決め済み・仮版の本番確認待ち)に更新",
+            "PTD-174: 本番での保存確認(ユーザー)と追加要望を記録",
+            "PTD-174: 12/28の追加要望と開発資料トップ画面の反映を記録",
+            "開発資料タブにトップ画面を追加(開発仕様書/実装チェックシート)",
+            "PTD-174を完了に更新(ユーザー了承)、credit-logへ追記",
+            "URL末尾の#タブ名で上部タブを開けるように(dashboard.html#knowledge)(PTD-177)",
+            "PTD-177を記録(名前変更・ナレッジ連携)、要件定義の名称を更新",
+            "PTD-177: 「ナレッジ ↗」404の原因と修正を記録"
+          ]
+        },
+        {
+          "repo": "sn-check-knowledge",
+          "first": "11:25",
+          "last": "12:53",
+          "commits": 9,
+          "messages": [
+            "設定: GASウェブアプリのURLをjs/config.jsに設定",
+            "案件を作成: C-20261228-01",
+            "案件一覧に追加: C-20261228-01",
+            "チェックを保存: C-20261228-01(1件変更)",
+            "案件一覧を更新: C-20261228-01",
+            "チェックシートのトップ画面(製品→種類の2段)、名称を実装チェックシートに、保存ボタンをヘッダーへ、ヘッダーを濃い紺色に",
+            "表示名をCheck Sheet & Knowledgeに変更、上部「ナレッジ」をマネージャーのナレッジ一覧へ(PTD-177)",
+            "上部「ナレッジ ↗」のリンク先を修正(404の解消、PTD-177)"
+          ]
+        },
+        {
+          "repo": "English-Speaking-App",
+          "first": "01:34",
+          "last": "01:34",
+          "commits": 1,
+          "messages": [
+            "英会話レッスン記録を追加(2026-12-28 Talking About Daily Life and Future Plans)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-29": {
+      "commitCount": 26,
+      "estimatedMinutes": 221,
+      "sessions": [
+        {
+          "start": "09:26",
+          "end": "09:43",
+          "minutes": 17,
+          "commits": 2
+        },
+        {
+          "start": "14:16",
+          "end": "15:46",
+          "minutes": 90,
+          "commits": 16
+        },
+        {
+          "start": "17:28",
+          "end": "19:22",
+          "minutes": 114,
+          "commits": 8
+        }
+      ],
+      "repos": [
+        {
+          "repo": "study-app",
+          "first": "14:31",
+          "last": "15:46",
+          "commits": 16,
+          "messages": [
+            "基本情報試験Ver2：タイトルを削除し、問題文と必要な図だけを表示。選択肢はアイウエ順で手動シャッフルに変更",
+            "基本情報試験Ver2に令和5年度 問3（標準偏差）と解説漫画を追加",
+            "基本情報試験Ver2に令和5年度 問4（偶数パリティ）と解説漫画を追加",
+            "基本情報試験Ver2に回答日ごとの学習カレンダーと解答履歴を追加",
+            "基本情報試験Ver2に令和5年度 問6と順位表・解説漫画を追加",
+            "基本情報試験Ver2に令和5年度 問9（メモリインターリーブ）と解説漫画を追加",
+            "基本情報試験Ver2に令和5年度 問10（DMA）と解説漫画を追加",
+            "基本情報試験Ver2に令和5年度 問12（キャパシティプランニング）と解説漫画を追加"
+          ]
+        },
+        {
+          "repo": "mirai-journal",
+          "first": "18:01",
+          "last": "19:22",
+          "commits": 6,
+          "messages": [
+            "明日やること: 完了時の予定名を「✅予定名→完了」に変更、0件の更新では書き込まない(MJ-005)",
+            "明日やること: ジム(12/30 13:00)を追加(ジャーナル専用ルームから)",
+            "「明日やること」を「タスク入力」に名前変更し、月カレンダー→日付クリックで入力画面の流れに変更。「ジャーナル履歴」を「ジャーナル一覧」に変更(MJ-005)",
+            "タスク入力: やること・日付・時間の編集と、ルームからの追加をその場でカレンダーへ反映(MJ-005)",
+            "ジャーナル入力ページを追加(今日やったこと・いつもやることの設定)、メニュー順を変更",
+            "ジャーナル入力を5つの欄に分け、明日やることをタスク・カレンダーにも登録。タスクの時間を任意に(終日予定)"
+          ]
+        },
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "09:41",
+          "last": "17:43",
+          "commits": 3,
+          "messages": [
+            "daily-maxim: 格言を動画1本=1件にまとめ、タップで補足説明が開く形に改修",
+            "PTD-023: 格言動画の文字起こし作業の進捗と課題を記録(ルーム引き継ぎ前)",
+            "PTD-178(設計書レビューチェックシートの追加)を記録"
+          ]
+        },
+        {
+          "repo": "sn-check-knowledge",
+          "first": "17:43",
+          "last": "17:43",
+          "commits": 1,
+          "messages": [
+            "設計書レビューチェックシート(60項目)とナレッジKN-020〜022を追加、GASをチェックシートの種類に対応(PTD-178)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    },
+    "2026-12-30": {
+      "commitCount": 32,
+      "estimatedMinutes": 260,
+      "sessions": [
+        {
+          "start": "10:35",
+          "end": "12:25",
+          "minutes": 109,
+          "commits": 10
+        },
+        {
+          "start": "16:56",
+          "end": "17:50",
+          "minutes": 53,
+          "commits": 3
+        },
+        {
+          "start": "20:14",
+          "end": "21:52",
+          "minutes": 98,
+          "commits": 19
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "20:52",
+          "last": "21:52",
+          "commits": 15,
+          "messages": [
+            "inbox: 格言データ(daily-maxim)をCodexから受け渡す手順とstatus「格言取り込み待ち」を追記",
+            "MJ-005の実装内容を開発仕様書に反映(REQ-MJ-001の要件定義更新・基本設計・機能要件・詳細設計、tasks.json MJ-005、concept-log CL-074/075)",
+            "tasks.json: PTD-179 開発仕様書②〜⑦・課題管理表の後埋めを起票",
+            "requirements.json: 主要4アプリの開発仕様書②〜⑦を実装記録から後埋め(PTD-179)",
+            "REQ-MJ-001・MJ-005・CL-074: タスクの削除の仕様変更(カレンダー側削除→「削除」状態、アプリで削除→カレンダーからも削除)を反映",
+            "tasks.json: 主要4アプリの課題管理表を実装記録から後埋め(PTD-179)",
+            "requirements.json: ai-labの③#2・④#9を実装記録から後埋め(PTD-179)",
+            "tasks.json: PTD-179に1回目の作業内容・確認結果を記録"
+          ]
+        },
+        {
+          "repo": "study-app",
+          "first": "10:50",
+          "last": "12:25",
+          "commits": 10,
+          "messages": [
+            "基本情報試験Ver2に令和5年度 問45（テレワーキングの監査）と解説漫画を追加",
+            "基本情報試験Ver2に令和5年度 問47・48と解説漫画を追加",
+            "基本情報試験Ver2に令和5年度 問50〜53と解説漫画を追加",
+            "基本情報試験Ver2に令和8年 科目B 問1と解説漫画を追加",
+            "基本情報試験Ver2に令和8年 科目B 問2と2の補数の解説漫画を追加",
+            "令和8年 科目B 問2を3桁の例から解説し、問3と再帰の漫画を追加",
+            "科目Bの問1〜3を図なしの段階別解説に変更",
+            "令和8年 科目B 問4の単方向リストと各反復の解説を追加"
+          ]
+        },
+        {
+          "repo": "mirai-journal",
+          "first": "17:11",
+          "last": "21:35",
+          "commits": 7,
+          "messages": [
+            "ルームからの同期手順: curlに-X POSTを付けない(転送先で応答が読めないため)",
+            "GASに確認用の読み取り(calendarCheck)を追加: カレンダーに予定が見えない原因の調査用",
+            "カレンダーで削除した予定を作り直す・「この端末に記憶」の結果表示・本物のカレンダーでの自動テストを追加",
+            "タスク入力: カレンダー画面の一番下にタスク一覧(完了以外/完了/全部の切り替え)を追加",
+            "ルーティン: タスク入力にも毎日のチェック欄、ジャーナルと両方向で連動、ルーティン集計ページ(週・月のグラフ)を追加",
+            "タスクの削除: カレンダー側で削除したら「削除」状態に(作り直しをやめる)、アプリで削除したらカレンダーからも削除、元に戻す",
+            "明日やること: カレンダー側で削除された1件を「削除」に(ページを開いたとき)"
+          ]
+        }
+      ],
+      "rooms": [],
+      "method": "commits-gap60-pad15"
+    }
+  }
+}
