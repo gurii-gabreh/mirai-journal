@@ -45,6 +45,18 @@
       "statusBeforeDelete": "未完了",
       "deletedBy": "calendar",
       "deletedAt": "2026-12-30T12:35:16.614Z"
+    },
+    {
+      "id": "t_1798675269602",
+      "date": "2026-12-31",
+      "time": "",
+      "title": "AIアプリ開発",
+      "status": "未完了",
+      "calendarEventId": "l9mb24tov5l2shd9rj9tkud9i8@google.com",
+      "calendarDoneMarked": false,
+      "source": "journal",
+      "createdAt": "2026-12-31T00:01:09.602Z",
+      "completedAt": null
     }
   ]
 }
