@@ -384,6 +384,8 @@ function appCal_() {
   if (appCalCache_) return appCalCache_;
   var list = CalendarApp.getCalendarsByName(APP_CAL_NAME);
   appCalCache_ = list.length ? list[0] : CalendarApp.createCalendar(APP_CAL_NAME, { color: CalendarApp.Color.YELLOW });
+  // 作成したカレンダーはUTCになっていた(2026-12-31、確認機能で実測)。終日の予定の日付がずれないよう日本時間にそろえる(公式 Calendar.setTimeZone)
+  if (appCalCache_.getTimeZone() !== "Asia/Tokyo") appCalCache_.setTimeZone("Asia/Tokyo");
   return appCalCache_;
 }
 
@@ -425,6 +427,7 @@ function selfTest_(body) {
     var id = ev.getId();
     add("予定を作れる", !!id, id);
     add("予定は「" + APP_CAL_NAME + "」カレンダーに作られる", !!appCal_().getEventById(id) && !CalendarApp.getDefaultCalendar().getEventById(id));
+    add("カレンダーのタイムゾーンが日本時間", appCal_().getTimeZone() === "Asia/Tokyo", appCal_().getTimeZone());
     add("作った予定がカレンダーにある", !!getLiveEvent_(id));
     var st = ev.getStartTime();
     add("開始が日本時間23:00", st.toISOString() === new Date(ymd + "T23:00:00+09:00").toISOString(), st.toISOString());
@@ -434,6 +437,8 @@ function selfTest_(body) {
     add("時間を変えられる(21:30)", ev.getStartTime().toISOString() === new Date(ymd + "T21:30:00+09:00").toISOString(), ev.getStartTime().toISOString());
     task.time = ""; setEventTime_(ev, task);
     add("終日の予定にできる", ev.isAllDayEvent() && !!getLiveEvent_(id));
+    // 終日の予定の日付: getStartTime()はカレンダーのタイムゾーンでのその日の0時(公式)。日本時間の0時と一致すること
+    add("終日の予定が正しい日付(日本時間)", ev.getStartTime().toISOString() === new Date(ymd + "T00:00:00+09:00").toISOString(), ev.getStartTime().toISOString());
     task.time = "22:00"; setEventTime_(ev, task);
     add("終日から時間ありに戻せる", !ev.isAllDayEvent() && ev.getStartTime().toISOString() === new Date(ymd + "T22:00:00+09:00").toISOString());
     ev.deleteEvent(); var deleted = ev; ev = null;
