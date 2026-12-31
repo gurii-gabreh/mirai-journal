@@ -55,7 +55,8 @@ function buildBody(tomorrow) {
     ["できたこと", document.getElementById("jGood").value.trim()],
     ["できなかったこと", document.getElementById("jBad").value.trim()],
     ["改善点", document.getElementById("jImprove").value.trim()],
-    ["明日やること", tomorrow.map((t) => "・" + t.title + (t.time ? " " + t.time : "(終日)")).join("\n")],
+    // 明日やること: 内容(自由に、2026-12-31追加)+タスクの行
+    ["明日やること", [document.getElementById("jTomorrowNote").value.trim()].concat(tomorrow.map((t) => "・" + t.title + (t.time ? " " + t.time : "(終日)"))).filter(Boolean).join("\n")],
   ];
   return sec.filter(([, v]) => v).map(([k, v]) => `【${k}】\n${v}`).join("\n\n");
 }
@@ -102,7 +103,7 @@ async function save(e) {
     const j = await r.json();
     if (j.ok) {
       showMsg(j.message || "保存しました", "success");
-      ["jDid", "jGood", "jBad", "jImprove"].forEach((id) => (document.getElementById(id).value = ""));
+      ["jDid", "jGood", "jBad", "jImprove", "jTomorrowNote"].forEach((id) => (document.getElementById(id).value = ""));
       document.getElementById("tomorrowRows").innerHTML = "";
       addTomorrowRow();
       document.getElementById("extraRows").innerHTML = "";
