@@ -64,7 +64,7 @@
       "analyzedVia": "分析に使ったツール(例: codex-exec)"
     }
   },
-  "updatedAt": "2026-10-04T15:58:12.974679+00:00",
+  "updatedAt": "2026-12-31T00:01:06.305Z",
   "entries": [
     {
       "id": "j_1791129492",
@@ -159,6 +159,38 @@
         "analyzedVia": "codex-exec"
       },
       "source": "gemini"
+    },
+    {
+      "id": "j_1798675266",
+      "date": "2026-12-30T00:00:00+09:00",
+      "source": "manual",
+      "rawTranscript": null,
+      "dailyReport": "【明日やること】\n・AIアプリ開発(終日)",
+      "sourceJournalId": null,
+      "goalIds": [],
+      "habits": [
+        {
+          "name": "ジム",
+          "done": true
+        },
+        {
+          "name": "AIアプリ開発",
+          "done": true
+        },
+        {
+          "name": "英会話",
+          "done": true
+        },
+        {
+          "name": "ジャーナル",
+          "done": true
+        },
+        {
+          "name": "肌の保湿ケア",
+          "done": true
+        }
+      ],
+      "analysis": null
     }
   ]
 }
