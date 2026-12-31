@@ -16,6 +16,7 @@ var ROUTINE_LOG_PATH = "data/routine-log.json";  // ルーティンの毎日の�
 var EVENT_MINUTES = 60;   // 予定の長さ(1時間)
 var DONE_MARK = "✅";        // 完了時の予定名: ✅ + 予定名 + →完了(2026-12-29 ユーザー指定)
 var DONE_SUFFIX = "→完了";
+var APP_CAL_NAME = "ジャーナルタスク";  // アプリ専用のGoogleカレンダー(2026-12-31 ユーザー指定: 名前「ジャーナルタスク」、色は黄色)
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === "calendarCheck") return calendarCheck_();
@@ -92,7 +93,7 @@ function doPost(e) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date || "")) return json_({ ok: false, error: "invalid", message: "日付が正しくありません" });
       if (!validTime_(t.time)) return json_({ ok: false, error: "invalid", message: "時間の形が正しくありません" });
       var task = {
-        id: "t_" + new Date().getTime(),
+        id: newTaskId_(),
         date: t.date, time: t.time || "", title: title,
         status: "未完了",
         calendarEventId: null, calendarDoneMarked: false,
@@ -165,7 +166,16 @@ function doPost(e) {
           return;
         }
         // カレンダー側で削除された予定は、作り直さずタスクを「削除」にする(2026-12-30 仕様変更)
-        if (x.calendarEventId && !getLiveEvent_(x.calendarEventId)) { markDeleted_(x, "calendar"); n++; return; }
+        var fl = x.calendarEventId ? findLive_(x.calendarEventId) : null;
+        if (x.calendarEventId && !fl) { markDeleted_(x, "calendar"); n++; return; }
+        if (fl && fl.legacy) {
+          // 既定のカレンダーにある予定を専用カレンダー「ジャーナルタスク」へ移す(2026-12-31 ユーザー指定「移して」)。元の予定は書き込み成功後に消す
+          var oldEv = fl.ev;
+          var mv = createEvent_(x); created.push(mv);
+          x.calendarEventId = mv.getId();
+          afterWrite.push(function () { oldEv.deleteEvent(); });
+          n++; return;
+        }
         if (!x.calendarEventId) {
           var ev2 = createEvent_(x); created.push(ev2);
           x.calendarEventId = ev2.getId(); x.calendarDoneMarked = false; n++;
@@ -204,7 +214,7 @@ function setEventTime_(ev, task) {
 function createEvent_(task) {
   // スクリプトのタイムゾーンに頼らず、日本時間(+09:00)を明示して日時を作る
   var title = task.status === "完了" ? doneTitle_(task.title) : task.title;
-  var cal = CalendarApp.getDefaultCalendar();
+  var cal = appCal_();
   var ev;
   if (!task.time) {
     ev = cal.createAllDayEvent(title, new Date(task.date + "T00:00:00+09:00"));
@@ -299,7 +309,7 @@ function addJournal_(body) {
     tf.data.tasks = tf.data.tasks || [];
     var base = new Date().getTime();
     tomorrow.forEach(function (t, i) {
-      var task = { id: "t_" + (base + i), date: nextDay, time: t.time, title: t.title, status: "未完了",
+      var task = { id: newTaskId_(), date: nextDay, time: t.time, title: t.title, status: "未完了",
         calendarEventId: null, calendarDoneMarked: false, source: "journal",
         createdAt: new Date().toISOString(), completedAt: null };
       var ev = createEvent_(task); created.push(ev);
@@ -340,19 +350,20 @@ function saveRoutine_(body) {
 // メールアドレスは一部を伏せる(このURLは合言葉なしで読めるため)。タスク以外の予定の中身は返さない。
 function calendarCheck_() {
   try {
-    var cal = CalendarApp.getDefaultCalendar();
-    var id = String(cal.getId());
-    var masked = id.replace(/^(.{2})[^@]*(@.*)$/, "$1***$2");
-    var info = { id: masked, timeZone: cal.getTimeZone(), hidden: cal.isHidden(), selected: cal.isSelected() };
+    var cal = appCal_();
+    var owner = String(CalendarApp.getDefaultCalendar().getId());
+    var info = { name: cal.getName(), color: cal.getColor(), owner: owner.replace(/^(.{2})[^@]*(@.*)$/, "$1***$2"), timeZone: cal.getTimeZone(), hidden: cal.isHidden(), selected: cal.isSelected() };
     var f = readFile_();
     var tasks = (f.data.tasks || []).map(function (t) {
       var r = { id: t.id, title: t.title, date: t.date, time: t.time, status: t.status, calendarEventId: t.calendarEventId, found: false };
       if (!t.calendarEventId) return r;
-      var raw = CalendarApp.getEventById(t.calendarEventId);
+      var raw = appCal_().getEventById(t.calendarEventId) || CalendarApp.getEventById(t.calendarEventId);
       r.gettableById = !!raw;  // 削除済みでも取れてしまうかの参考情報
-      var ev = getLiveEvent_(t.calendarEventId);
-      if (!ev) return r;
+      var fl = findLive_(t.calendarEventId);
+      if (!fl) return r;
+      var ev = fl.ev;
       r.found = true;
+      r.calendar = fl.legacy ? "既定のカレンダー(未移行)" : APP_CAL_NAME;
       r.eventTitle = ev.getTitle();
       r.allDay = ev.isAllDayEvent();
       r.eventStart = (r.allDay ? ev.getAllDayStartDate() : ev.getStartTime()).toISOString();
@@ -367,17 +378,34 @@ function calendarCheck_() {
 // カレンダーに「本当にある」予定だけを返す(2026-12-30)。
 // 実際の確認で、カレンダー側で削除した予定も CalendarApp.getEventById では取れてしまった(確認機能の結果、12/30)。
 // そこで、その予定の日の前後の予定一覧(Calendar.getEvents)に入っているかで、削除されていないかを確かめる。
-function getLiveEvent_(id) {
+// アプリ専用のカレンダー「ジャーナルタスク」を返す。無ければ黄色で作る(公式 CalendarApp.createCalendar(name, {color}))
+var appCalCache_ = null;
+function appCal_() {
+  if (appCalCache_) return appCalCache_;
+  var list = CalendarApp.getCalendarsByName(APP_CAL_NAME);
+  appCalCache_ = list.length ? list[0] : CalendarApp.createCalendar(APP_CAL_NAME, { color: CalendarApp.Color.YELLOW });
+  return appCalCache_;
+}
+
+// 予定が「本当にある」か調べる。専用カレンダー→(移す前の)既定のカレンダーの順に探す。
+// getEventByIdは削除済みの予定も返すため、その日の前後の予定一覧(getEvents)に入っているかで確かめる(CL-074)。
+// 戻り値: {ev, legacy(既定のカレンダーにある=まだ移していない)} または null
+function findLive_(id) {
   if (!id) return null;
-  var ev = CalendarApp.getEventById(id);
-  if (!ev) return null;
-  var start;
-  try { start = ev.isAllDayEvent() ? ev.getAllDayStartDate() : ev.getStartTime(); } catch (e) { return null; }
+  var cals = [appCal_(), CalendarApp.getDefaultCalendar()];
   var day = 24 * 3600 * 1000;
-  var list = CalendarApp.getDefaultCalendar().getEvents(new Date(start.getTime() - day), new Date(start.getTime() + 2 * day));
-  for (var i = 0; i < list.length; i++) if (list[i].getId() === id) return ev;
+  for (var c = 0; c < cals.length; c++) {
+    var ev = cals[c].getEventById(id);
+    if (!ev) continue;
+    var start;
+    try { start = ev.isAllDayEvent() ? ev.getAllDayStartDate() : ev.getStartTime(); } catch (e) { continue; }
+    var list = cals[c].getEvents(new Date(start.getTime() - day), new Date(start.getTime() + 2 * day));
+    for (var i = 0; i < list.length; i++) if (list[i].getId() === id) return { ev: ev, legacy: c === 1 };
+  }
   return null;
 }
+
+function getLiveEvent_(id) { var f = findLive_(id); return f ? f.ev : null; }
 
 // 本物のカレンダーを使った自動テスト(2026-12-30 ユーザー依頼「テストしてから報告」)。
 // テスト用の鍵(スクリプトプロパティ TEST_KEY)が合うときだけ動く。テスト用の予定を作って読み戻し、
@@ -388,7 +416,7 @@ function selfTest_(body) {
   var results = [];
   var add = function (name, ok, detail) { results.push({ name: name, ok: !!ok, detail: detail || "" }); };
   var ev = null;
-  var cal = CalendarApp.getDefaultCalendar();
+  var cal = appCal_();
   var base = new Date(Date.now() + 7 * 24 * 3600 * 1000);       // 7日後(日本時間)の日付で試す
   var ymd = new Date(base.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   var task = { title: "【テスト】Mirai Journal 自動テスト", date: ymd, time: "23:00", status: "未完了" };
@@ -396,6 +424,7 @@ function selfTest_(body) {
     ev = createEvent_(task);
     var id = ev.getId();
     add("予定を作れる", !!id, id);
+    add("予定は「" + APP_CAL_NAME + "」カレンダーに作られる", !!appCal_().getEventById(id) && !CalendarApp.getDefaultCalendar().getEventById(id));
     add("作った予定がカレンダーにある", !!getLiveEvent_(id));
     var st = ev.getStartTime();
     add("開始が日本時間23:00", st.toISOString() === new Date(ymd + "T23:00:00+09:00").toISOString(), st.toISOString());
@@ -408,7 +437,7 @@ function selfTest_(body) {
     task.time = "22:00"; setEventTime_(ev, task);
     add("終日から時間ありに戻せる", !ev.isAllDayEvent() && ev.getStartTime().toISOString() === new Date(ymd + "T22:00:00+09:00").toISOString());
     ev.deleteEvent(); var deleted = ev; ev = null;
-    add("削除した予定は「無い」と判断できる", !getLiveEvent_(id), "getEventByIdで取れるか: " + !!CalendarApp.getEventById(id));
+    add("削除した予定は「無い」と判断できる", !getLiveEvent_(id), "getEventByIdで取れるか: " + !!appCal_().getEventById(id));
   } catch (err) {
     add("途中でエラー", false, String(err));
   } finally {
@@ -451,6 +480,9 @@ function routineGet_() {
     return json_({ ok: false, error: "read_failed", message: String(err) });
   }
 }
+
+// タスクID: 時刻(ミリ秒)+乱数(同じミリ秒に複数追加しても重ならないように、2026-12-31)
+function newTaskId_() { return "t_" + new Date().getTime() + "_" + Math.floor(Math.random() * 1e6); }
 
 function doneTitle_(title) { return DONE_MARK + title + DONE_SUFFIX; }
 

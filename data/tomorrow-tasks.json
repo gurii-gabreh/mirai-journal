@@ -1,12 +1,12 @@
 {
   "description": "「明日やること」の一覧(MJ-005、2026-12-27)。画面(pages/tasks.html)からはGAS(gas/Code.gs)経由で、ジャーナル専用ルームからはClaudeが直接commitして書き込む。日記本体(journals.json)とは分けて保存する(書き込みミスの影響を日記に及ぼさないため、ユーザー選択)。",
   "taskSchema": {
-    "id": "一意のID(t_<unixミリ秒>、ルーム追加はt_room_<unixミリ秒>)",
+    "id": "一意のID(t_<unixミリ秒>_<乱数>。2026-12-31以前は t_<unixミリ秒>、ルーム追加は t_room_<unixミリ秒>)",
     "date": "やる日(YYYY-MM-DD)",
     "time": "開始時間(HH:MM)。空文字なら終日(2026-12-29に任意へ変更)。カレンダーには時間ありは1時間の予定、時間なしは終日の予定として登録",
     "title": "やること",
     "status": "\"未完了\"・\"完了\"・\"削除\"(2026-12-30追加: カレンダー側で予定を削除した、またはアプリ/ルームで削除した。データは残し、一覧の「削除」から元に戻せる)",
-    "calendarEventId": "Googleカレンダー予定のiCalUID(CalendarEvent.getId())。未登録ならnull",
+    "calendarEventId": "Googleカレンダー予定のiCalUID(CalendarEvent.getId())。予定はアプリ専用のカレンダー「ジャーナルタスク」(黄色)に入る(2026-12-31〜)。未登録・削除ならnull",
     "calendarDoneMarked": "カレンダーの予定名の頭に✅が付いているか(true/false)。statusと食い違うときは「カレンダーに更新」で反映",
     "source": "\"screen\"(タスク入力画面)・\"room\"(ジャーナル専用ルーム)・\"journal\"(ジャーナル入力の「明日やること」、2026-12-29追加)",
     "createdAt": "追加日時(ISO8601)",
