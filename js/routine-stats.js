@@ -111,13 +111,13 @@ function renderDev(days, today, step) {
   document.getElementById("devChart").innerHTML = days.map((d, i) => {
     const v = DEV.days[d], future = d > today, m = mins[i];
     const rec = isRec(v);
-    const lines = rec ? v.tasks.map((t) => `${t.start}〜${t.end} ${t.id || ""} ${t.title || ""}`).join("\n")
+    const lines = rec ? v.tasks.map((t) => `${(t.spans || []).length ? t.spans.map((sp) => `${sp.start}〜${sp.end}`).join("、") : `${t.start}〜${t.end}`} ${t.id || ""} ${t.title || ""}`).join("\n")
       : v && v.repos ? v.repos.map((r) => `${r.repo} ${r.first}〜${r.last}`).join("\n") : "";
     const tip = `${fmt(d)}\n${future ? "これから" : v ? `${fmtMin(m)}` + (rec ? "(記録)" : `(目安・保存${v.commitCount}回)`) + (lines ? "\n" + lines : "") : "記録なし"}`;
     return `<div class="day-col${future ? " future" : ""}" data-tip="${esc(tip)}" tabindex="0" aria-label="${esc(tip.replace(/\n/g, " "))}"><div class="day-bar${m ? "" : " zero"}${rec ? "" : " est"}" style="height:${Math.round((m / max) * 100)}%"></div></div>`;
   }).join("");
   document.getElementById("devAxis").innerHTML = document.getElementById("dayAxis").innerHTML;
-  document.getElementById("devNote").textContent = `棒の高さ=その日の開発時間(一番長い日=${fmtMin(max)})。濃い棒=各タスクの開始・終了時刻の記録(重なる時間は1回だけ数える)、薄い棒=GitHubへの保存時刻から計算した目安(保存と保存の間が60分以内なら続けて作業、かたまりごとに15分を足す。保存しなかった調べもの・相談の時間は入らない)。`;
+  document.getElementById("devNote").textContent = `棒の高さ=その日の開発時間(一番長い日=${fmtMin(max)})。濃い棒=各タスクの作業時刻の記録(30分以上空いた時間は除き、重なる時間は1回だけ数える)、薄い棒=GitHubへの保存時刻から計算した目安(保存と保存の間が30分未満なら続けて作業、かたまりごとに15分を足す。保存しなかった調べもの・相談の時間は入らない)。`;
 }
 
 function initTip() {

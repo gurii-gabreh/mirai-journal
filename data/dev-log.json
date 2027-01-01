@@ -1,6 +1,6 @@
 {
-  "description": "Claudeでの開発時間の目安(2026-12-31新設)。scripts/dev_log.pyがGitHubの保存記録(コミット)から計算し、毎晩0時のマネージャールーム日次ログが前日分を追記する。保存と保存の間が60分以内なら続けて作業していたとみなし、かたまりごとに15分を足す。サイトの画面からの保存・bot・毎晩の記録コミットは除く。roomsはその日に更新があったルーム(list_sessionsのルーム名・一行要約・最終更新時刻。最終更新時刻は終了時刻の目安)。保存しなかった作業は入らないため、あくまで目安。tasks/recordedMinutesは、progress-tracker-dashboardのtasks.jsonの各タスクのcheckHistoryに書かれた実際の開始・終了時刻(各ルームの今夜の記録、2027-01-01〜)を抜き出したもの(recordedMinutesは重なりを二重に数えない合計)。",
-  "updatedAt": "2027-01-01T03:30:27+00:00",
+  "description": "Claudeでの開発時間の目安(2026-12-31新設)。scripts/dev_log.pyがGitHubの保存記録(コミット)から計算し、毎晩0時のマネージャールーム日次ログが前日分を追記する。保存と保存の間が30分未満なら続けて作業していたとみなし、かたまりごとに15分を足す。サイトの画面からの保存・bot・毎晩の記録コミットは除く。roomsはその日に更新があったルーム(list_sessionsのルーム名・一行要約・最終更新時刻。最終更新時刻は終了時刻の目安)。保存しなかった作業は入らないため、あくまで目安。tasks/recordedMinutesは、progress-tracker-dashboardのtasks.jsonの各タスクのcheckHistoryに書かれた実際の開始・終了時刻(各ルームの今夜の記録、2027-01-01〜)を抜き出したもの(各タスクのspans=30分以上空いた時間を除いた時間帯があればそれを使い、recordedMinutesは重なりを二重に数えない合計)。",
+  "updatedAt": "2027-01-01T16:32:48+00:00",
   "days": {
     "2026-10-04": {
       "commitCount": 20,
@@ -71,7 +71,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-05": {
       "commitCount": 43,
@@ -161,7 +161,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-06": {
       "commitCount": 2,
@@ -201,7 +201,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-07": {
       "commitCount": 3,
@@ -234,7 +234,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-08": {
       "commitCount": 1,
@@ -259,7 +259,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-09": {
       "commitCount": 0,
@@ -267,11 +267,11 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-10": {
       "commitCount": 12,
-      "estimatedMinutes": 155,
+      "estimatedMinutes": 113,
       "sessions": [
         {
           "start": "23:53",
@@ -281,9 +281,15 @@
         },
         {
           "start": "08:27",
+          "end": "09:01",
+          "minutes": 34,
+          "commits": 4
+        },
+        {
+          "start": "09:44",
           "end": "09:59",
-          "minutes": 91,
-          "commits": 5
+          "minutes": 15,
+          "commits": 1
         },
         {
           "start": "21:01",
@@ -339,11 +345,11 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-11": {
       "commitCount": 36,
-      "estimatedMinutes": 196,
+      "estimatedMinutes": 165,
       "sessions": [
         {
           "start": "23:56",
@@ -353,9 +359,15 @@
         },
         {
           "start": "10:56",
+          "end": "12:16",
+          "minutes": 79,
+          "commits": 14
+        },
+        {
+          "start": "12:45",
           "end": "13:01",
-          "minutes": 125,
-          "commits": 18
+          "minutes": 15,
+          "commits": 4
         },
         {
           "start": "17:35",
@@ -491,11 +503,11 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-12": {
       "commitCount": 18,
-      "estimatedMinutes": 132,
+      "estimatedMinutes": 115,
       "sessions": [
         {
           "start": "23:55",
@@ -505,9 +517,15 @@
         },
         {
           "start": "10:38",
+          "end": "10:53",
+          "minutes": 15,
+          "commits": 2
+        },
+        {
+          "start": "11:10",
           "end": "11:25",
-          "minutes": 47,
-          "commits": 4
+          "minutes": 15,
+          "commits": 2
         },
         {
           "start": "21:24",
@@ -572,17 +590,23 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-13": {
       "commitCount": 5,
-      "estimatedMinutes": 75,
+      "estimatedMinutes": 36,
       "sessions": [
         {
           "start": "21:35",
+          "end": "21:56",
+          "minutes": 21,
+          "commits": 3
+        },
+        {
+          "start": "22:35",
           "end": "22:51",
-          "minutes": 75,
-          "commits": 5
+          "minutes": 15,
+          "commits": 2
         }
       ],
       "repos": [
@@ -609,7 +633,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-14": {
       "commitCount": 0,
@@ -617,7 +641,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-15": {
       "commitCount": 0,
@@ -625,7 +649,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-16": {
       "commitCount": 0,
@@ -633,23 +657,35 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-17": {
       "commitCount": 36,
-      "estimatedMinutes": 251,
+      "estimatedMinutes": 208,
       "sessions": [
         {
           "start": "11:59",
+          "end": "12:24",
+          "minutes": 25,
+          "commits": 2
+        },
+        {
+          "start": "12:48",
           "end": "13:08",
-          "minutes": 69,
-          "commits": 6
+          "minutes": 20,
+          "commits": 4
         },
         {
           "start": "14:04",
+          "end": "15:08",
+          "minutes": 64,
+          "commits": 10
+        },
+        {
+          "start": "15:27",
           "end": "16:29",
-          "minutes": 145,
-          "commits": 26
+          "minutes": 62,
+          "commits": 16
         },
         {
           "start": "22:05",
@@ -698,7 +734,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-18": {
       "commitCount": 42,
@@ -803,17 +839,23 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-19": {
       "commitCount": 12,
-      "estimatedMinutes": 148,
+      "estimatedMinutes": 110,
       "sessions": [
         {
           "start": "00:00",
+          "end": "00:30",
+          "minutes": 29,
+          "commits": 4
+        },
+        {
+          "start": "01:08",
           "end": "01:23",
-          "minutes": 82,
-          "commits": 6
+          "minutes": 15,
+          "commits": 2
         },
         {
           "start": "19:38",
@@ -889,11 +931,11 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-20": {
       "commitCount": 9,
-      "estimatedMinutes": 74,
+      "estimatedMinutes": 56,
       "sessions": [
         {
           "start": "00:59",
@@ -903,9 +945,15 @@
         },
         {
           "start": "19:08",
+          "end": "19:24",
+          "minutes": 15,
+          "commits": 2
+        },
+        {
+          "start": "19:42",
           "end": "20:07",
-          "minutes": 58,
-          "commits": 6
+          "minutes": 25,
+          "commits": 4
         }
       ],
       "repos": [
@@ -943,7 +991,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-21": {
       "commitCount": 4,
@@ -970,7 +1018,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-22": {
       "commitCount": 8,
@@ -1023,7 +1071,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-23": {
       "commitCount": 3,
@@ -1064,7 +1112,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-24": {
       "commitCount": 37,
@@ -1102,17 +1150,29 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-25": {
       "commitCount": 29,
-      "estimatedMinutes": 195,
+      "estimatedMinutes": 134,
       "sessions": [
         {
           "start": "23:52",
+          "end": "00:37",
+          "minutes": 44,
+          "commits": 7
+        },
+        {
+          "start": "01:11",
+          "end": "01:29",
+          "minutes": 17,
+          "commits": 3
+        },
+        {
+          "start": "01:54",
           "end": "02:09",
-          "minutes": 137,
-          "commits": 14
+          "minutes": 15,
+          "commits": 4
         },
         {
           "start": "16:50",
@@ -1165,7 +1225,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-26": {
       "commitCount": 1,
@@ -1190,17 +1250,23 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-27": {
       "commitCount": 24,
-      "estimatedMinutes": 155,
+      "estimatedMinutes": 119,
       "sessions": [
         {
           "start": "00:06",
+          "end": "00:21",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "00:58",
           "end": "01:13",
-          "minutes": 66,
-          "commits": 2
+          "minutes": 15,
+          "commits": 1
         },
         {
           "start": "11:48",
@@ -1240,7 +1306,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-28": {
       "commitCount": 0,
@@ -1248,7 +1314,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-29": {
       "commitCount": 1,
@@ -1273,7 +1339,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-30": {
       "commitCount": 4,
@@ -1301,17 +1367,23 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-10-31": {
       "commitCount": 9,
-      "estimatedMinutes": 119,
+      "estimatedMinutes": 75,
       "sessions": [
         {
           "start": "00:41",
+          "end": "01:14",
+          "minutes": 33,
+          "commits": 3
+        },
+        {
+          "start": "01:59",
           "end": "02:14",
-          "minutes": 92,
-          "commits": 5
+          "minutes": 15,
+          "commits": 2
         },
         {
           "start": "11:40",
@@ -1348,11 +1420,11 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-01": {
       "commitCount": 24,
-      "estimatedMinutes": 218,
+      "estimatedMinutes": 188,
       "sessions": [
         {
           "start": "23:54",
@@ -1374,9 +1446,15 @@
         },
         {
           "start": "14:33",
+          "end": "15:00",
+          "minutes": 26,
+          "commits": 6
+        },
+        {
+          "start": "15:29",
           "end": "16:51",
-          "minutes": 138,
-          "commits": 14
+          "minutes": 82,
+          "commits": 8
         }
       ],
       "repos": [
@@ -1426,7 +1504,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-02": {
       "commitCount": 18,
@@ -1504,7 +1582,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-03": {
       "commitCount": 25,
@@ -1572,7 +1650,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-04": {
       "commitCount": 9,
@@ -1626,7 +1704,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-05": {
       "commitCount": 2,
@@ -1660,7 +1738,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-06": {
       "commitCount": 2,
@@ -1686,11 +1764,11 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-07": {
       "commitCount": 41,
-      "estimatedMinutes": 304,
+      "estimatedMinutes": 241,
       "sessions": [
         {
           "start": "00:43",
@@ -1700,9 +1778,15 @@
         },
         {
           "start": "09:45",
+          "end": "10:00",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "10:39",
           "end": "11:37",
-          "minutes": 112,
-          "commits": 17
+          "minutes": 58,
+          "commits": 16
         },
         {
           "start": "16:39",
@@ -1712,9 +1796,15 @@
         },
         {
           "start": "18:47",
+          "end": "20:01",
+          "minutes": 74,
+          "commits": 14
+        },
+        {
+          "start": "20:25",
           "end": "20:41",
-          "minutes": 113,
-          "commits": 16
+          "minutes": 15,
+          "commits": 2
         }
       ],
       "repos": [
@@ -1777,7 +1867,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-08": {
       "commitCount": 22,
@@ -1847,7 +1937,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-09": {
       "commitCount": 16,
@@ -1906,7 +1996,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-10": {
       "commitCount": 3,
@@ -1941,7 +2031,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-11": {
       "commitCount": 3,
@@ -1982,7 +2072,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-12": {
       "commitCount": 0,
@@ -1990,7 +2080,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-13": {
       "commitCount": 16,
@@ -2034,7 +2124,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-14": {
       "commitCount": 6,
@@ -2072,7 +2162,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-15": {
       "commitCount": 9,
@@ -2153,7 +2243,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-16": {
       "commitCount": 10,
@@ -2211,7 +2301,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-17": {
       "commitCount": 0,
@@ -2219,7 +2309,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-18": {
       "commitCount": 0,
@@ -2227,7 +2317,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-19": {
       "commitCount": 0,
@@ -2235,7 +2325,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-20": {
       "commitCount": 0,
@@ -2243,17 +2333,23 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-21": {
       "commitCount": 31,
-      "estimatedMinutes": 347,
+      "estimatedMinutes": 289,
       "sessions": [
         {
           "start": "09:39",
+          "end": "10:20",
+          "minutes": 40,
+          "commits": 7
+        },
+        {
+          "start": "10:38",
           "end": "11:36",
-          "minutes": 116,
-          "commits": 13
+          "minutes": 58,
+          "commits": 6
         },
         {
           "start": "12:26",
@@ -2269,9 +2365,21 @@
         },
         {
           "start": "20:38",
+          "end": "21:39",
+          "minutes": 61,
+          "commits": 9
+        },
+        {
+          "start": "22:03",
+          "end": "22:55",
+          "minutes": 51,
+          "commits": 3
+        },
+        {
+          "start": "23:10",
           "end": "23:25",
-          "minutes": 167,
-          "commits": 13
+          "minutes": 15,
+          "commits": 1
         }
       ],
       "repos": [
@@ -2347,7 +2455,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-22": {
       "commitCount": 10,
@@ -2409,11 +2517,11 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-23": {
       "commitCount": 5,
-      "estimatedMinutes": 93,
+      "estimatedMinutes": 75,
       "sessions": [
         {
           "start": "23:49",
@@ -2423,9 +2531,15 @@
         },
         {
           "start": "19:20",
+          "end": "19:35",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "19:53",
           "end": "20:08",
-          "minutes": 48,
-          "commits": 2
+          "minutes": 15,
+          "commits": 1
         },
         {
           "start": "21:13",
@@ -2464,7 +2578,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-24": {
       "commitCount": 1,
@@ -2489,7 +2603,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-25": {
       "commitCount": 0,
@@ -2497,7 +2611,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-26": {
       "commitCount": 0,
@@ -2505,7 +2619,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-27": {
       "commitCount": 0,
@@ -2513,7 +2627,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-28": {
       "commitCount": 0,
@@ -2521,7 +2635,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-29": {
       "commitCount": 9,
@@ -2576,7 +2690,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-11-30": {
       "commitCount": 0,
@@ -2584,7 +2698,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-01": {
       "commitCount": 0,
@@ -2592,7 +2706,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-02": {
       "commitCount": 0,
@@ -2600,17 +2714,23 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-03": {
       "commitCount": 6,
-      "estimatedMinutes": 68,
+      "estimatedMinutes": 41,
       "sessions": [
         {
           "start": "00:04",
+          "end": "00:30",
+          "minutes": 26,
+          "commits": 5
+        },
+        {
+          "start": "00:58",
           "end": "01:13",
-          "minutes": 68,
-          "commits": 6
+          "minutes": 15,
+          "commits": 1
         }
       ],
       "repos": [
@@ -2630,7 +2750,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-04": {
       "commitCount": 0,
@@ -2638,7 +2758,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-05": {
       "commitCount": 0,
@@ -2646,7 +2766,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-06": {
       "commitCount": 6,
@@ -2690,7 +2810,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-07": {
       "commitCount": 0,
@@ -2698,7 +2818,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-08": {
       "commitCount": 0,
@@ -2706,7 +2826,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-09": {
       "commitCount": 2,
@@ -2740,7 +2860,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-10": {
       "commitCount": 0,
@@ -2748,7 +2868,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-11": {
       "commitCount": 1,
@@ -2773,7 +2893,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-12": {
       "commitCount": 7,
@@ -2810,7 +2930,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-13": {
       "commitCount": 9,
@@ -2859,7 +2979,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-14": {
       "commitCount": 0,
@@ -2867,7 +2987,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-15": {
       "commitCount": 3,
@@ -2894,7 +3014,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-16": {
       "commitCount": 13,
@@ -2938,7 +3058,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-17": {
       "commitCount": 0,
@@ -2946,7 +3066,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-18": {
       "commitCount": 18,
@@ -2999,17 +3119,23 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-19": {
       "commitCount": 8,
-      "estimatedMinutes": 90,
+      "estimatedMinutes": 66,
       "sessions": [
         {
           "start": "01:01",
+          "end": "01:29",
+          "minutes": 28,
+          "commits": 2
+        },
+        {
+          "start": "01:53",
           "end": "02:11",
-          "minutes": 70,
-          "commits": 5
+          "minutes": 18,
+          "commits": 3
         },
         {
           "start": "23:35",
@@ -3053,7 +3179,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-20": {
       "commitCount": 6,
@@ -3105,7 +3231,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-21": {
       "commitCount": 0,
@@ -3113,7 +3239,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-22": {
       "commitCount": 0,
@@ -3121,7 +3247,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-23": {
       "commitCount": 0,
@@ -3129,7 +3255,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-24": {
       "commitCount": 0,
@@ -3137,7 +3263,7 @@
       "sessions": [],
       "repos": [],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-25": {
       "commitCount": 1,
@@ -3162,7 +3288,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-26": {
       "commitCount": 3,
@@ -3189,29 +3315,35 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-27": {
-      "commitCount": 29,
-      "estimatedMinutes": 224,
+      "commitCount": 31,
+      "estimatedMinutes": 198,
       "sessions": [
         {
           "start": "23:46",
+          "end": "00:01",
+          "minutes": 15,
+          "commits": 1
+        },
+        {
+          "start": "00:34",
           "end": "01:17",
-          "minutes": 90,
-          "commits": 6
+          "minutes": 42,
+          "commits": 5
         },
         {
           "start": "09:05",
           "end": "11:04",
           "minutes": 119,
-          "commits": 22
+          "commits": 23
         },
         {
-          "start": "12:49",
+          "start": "12:42",
           "end": "13:04",
-          "minutes": 15,
-          "commits": 1
+          "minutes": 22,
+          "commits": 2
         }
       ],
       "repos": [
@@ -3229,6 +3361,16 @@
             "Add FE 2024 Q29 CPSF manga",
             "Add FE 2024 Q31 false negative manga",
             "Add FE 2024 Q32 steganography and Q33 SQL injection prevention manga"
+          ]
+        },
+        {
+          "repo": "daily-maxim",
+          "first": "11:02",
+          "last": "12:57",
+          "commits": 2,
+          "messages": [
+            "最初の版: 今日の格言(1日1件)と一覧ページをApps Scriptで表示",
+            "仕組みをGitHub Pages+data/quotes.jsonへ変更(Apps Script版を置き換え)"
           ]
         },
         {
@@ -3260,7 +3402,7 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-28": {
       "commitCount": 22,
@@ -3329,11 +3471,11 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-29": {
       "commitCount": 26,
-      "estimatedMinutes": 221,
+      "estimatedMinutes": 204,
       "sessions": [
         {
           "start": "09:26",
@@ -3349,9 +3491,15 @@
         },
         {
           "start": "17:28",
+          "end": "18:37",
+          "minutes": 69,
+          "commits": 6
+        },
+        {
+          "start": "18:54",
           "end": "19:22",
-          "minutes": 114,
-          "commits": 8
+          "minutes": 28,
+          "commits": 2
         }
       ],
       "repos": [
@@ -3407,17 +3555,23 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-30": {
       "commitCount": 32,
-      "estimatedMinutes": 260,
+      "estimatedMinutes": 243,
       "sessions": [
         {
           "start": "10:35",
+          "end": "11:42",
+          "minutes": 67,
+          "commits": 7
+        },
+        {
+          "start": "11:59",
           "end": "12:25",
-          "minutes": 109,
-          "commits": 10
+          "minutes": 25,
+          "commits": 3
         },
         {
           "start": "16:56",
@@ -3482,11 +3636,11 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap30-pad15"
     },
     "2026-12-31": {
       "commitCount": 46,
-      "estimatedMinutes": 382,
+      "estimatedMinutes": 314,
       "sessions": [
         {
           "start": "08:43",
@@ -3496,21 +3650,39 @@
         },
         {
           "start": "10:16",
+          "end": "11:07",
+          "minutes": 51,
+          "commits": 10
+        },
+        {
+          "start": "11:28",
           "end": "12:43",
-          "minutes": 147,
-          "commits": 18
+          "minutes": 75,
+          "commits": 8
         },
         {
           "start": "13:43",
+          "end": "14:05",
+          "minutes": 22,
+          "commits": 2
+        },
+        {
+          "start": "14:21",
           "end": "14:36",
-          "minutes": 53,
-          "commits": 3
+          "minutes": 15,
+          "commits": 1
         },
         {
           "start": "18:55",
+          "end": "19:27",
+          "minutes": 31,
+          "commits": 3
+        },
+        {
+          "start": "19:57",
           "end": "21:00",
-          "minutes": 124,
-          "commits": 15
+          "minutes": 62,
+          "commits": 12
         },
         {
           "start": "21:50",
@@ -3587,13 +3759,15 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15",
+      "method": "commits-gap30-pad15",
       "tasks": [
         {
           "id": "PTD-178",
           "title": "設計書レビューチェックシート(60項目)とナレッジ3件を追加",
           "start": "20:46",
           "end": "22:00",
+          "spans": [],
+          "minutes": 74,
           "room": "SN Check & Knowledge 構想ルーム",
           "timeSource": "conversation",
           "summary": "ユーザー依頼「PTD-178って、GASを確認して」「直接みてほしい」。Google Driveコネクタで(読み取りのみ)GASプロジェクト「SN Check & Knowledge 保存」を確認し、保存コードが12/28時点の旧版(templatePathOf_なし・template.json固定)で、再デプロイ未実施と判明。コピー元(raw)と貼り付け先(GAS編集画面)のURLを案内。写真6"
@@ -3602,17 +3776,266 @@
       "recordedMinutes": 74
     },
     "2027-01-01": {
-      "commitCount": 0,
-      "estimatedMinutes": 0,
-      "sessions": [],
-      "repos": [],
+      "commitCount": 30,
+      "estimatedMinutes": 121,
+      "sessions": [
+        {
+          "start": "00:34",
+          "end": "00:49",
+          "minutes": 15,
+          "commits": 2
+        },
+        {
+          "start": "10:43",
+          "end": "12:30",
+          "minutes": 106,
+          "commits": 28
+        }
+      ],
+      "repos": [
+        {
+          "repo": "progress-tracker-dashboard",
+          "first": "00:49",
+          "last": "12:28",
+          "commits": 12,
+          "messages": [
+            "gitignore: daily-maximのテスト出力の画面キャプチャを対象外にする",
+            "CLAUDE.md自動同期の対象に4リポジトリを追加",
+            "各タスクの開始・終了時刻をcheckHistoryに記録する手順を追加(ルール14・room-records 3c・ai-config)",
+            "gitignore: 移行済みのtmp/daily-maxim/test/out/の行を削除",
+            "PTD-178: 12/31のGAS確認(旧版のまま)を記録(開始・終了時刻つき)",
+            "ai-config: roomRegistryに「CLAUDE.md一括最新化 作業ルーム(PTD-063)」を登録",
+            "PTD-182: アプリ横断の教訓5件をconcept-logへ、tech-stack-catalogの懸念に事例を追記",
+            "ルーム記録(開発仕様書・課題管理表 後埋めルーム): PTD-182の教訓まとめを記録(開始・終了時刻つき)"
+          ]
+        },
+        {
+          "repo": "mirai-journal",
+          "first": "10:58",
+          "last": "12:30",
+          "commits": 5,
+          "messages": [
+            "CLAUDE.mdを新規作成(ルールの正本の自動コピー先に追加)",
+            "依頼事項を改訂: 各タスクのcheckHistoryに日ごとの開始・終了時刻(その日の最後のやり取り)を書く形に変更",
+            "開発時間の目安(data/dev-log.json)をGitHub Actionsで毎日0:37(JST)に更新(直近3日分)",
+            "CLAUDE.md: 共通ルール(CORE-RULES)を最新の正本に更新(PTD-063)",
+            "各タスクの実際の開始・終了時刻を表示: GitHub Actionsがtasks.jsonのcheckHistoryのstart/endを抜き出してdev-log.jsonに入れ、ジャーナル一覧・ルーティン集計で記録(無い日は目安)を表示"
+          ]
+        },
+        {
+          "repo": "ai-lab",
+          "first": "10:58",
+          "last": "12:19",
+          "commits": 2,
+          "messages": [
+            "CLAUDE.mdを新規作成(ルールの正本の自動コピー先に追加)",
+            "CLAUDE.md: 共通ルール(CORE-RULES)を最新の正本に更新(PTD-063)"
+          ]
+        },
+        {
+          "repo": "daily-maxim",
+          "first": "10:58",
+          "last": "12:19",
+          "commits": 2,
+          "messages": [
+            "CLAUDE.mdを新規作成(ルールの正本の自動コピー先に追加)",
+            "CLAUDE.md: 共通ルール(CORE-RULES)を最新の正本に更新(PTD-063)"
+          ]
+        },
+        {
+          "repo": "claude-voice-bridge",
+          "first": "10:58",
+          "last": "12:19",
+          "commits": 2,
+          "messages": [
+            "CLAUDE.mdを新規作成(ルールの正本の自動コピー先に追加)",
+            "CLAUDE.md: 共通ルール(CORE-RULES)を最新の正本に更新(PTD-063)"
+          ]
+        },
+        {
+          "repo": "English-Speaking-App",
+          "first": "00:49",
+          "last": "00:49",
+          "commits": 1,
+          "messages": [
+            "英会話レッスン記録を追加(2027-01-01 Exercise and Daily Routines)"
+          ]
+        },
+        {
+          "repo": "Kizashi",
+          "first": "11:46",
+          "last": "11:46",
+          "commits": 1,
+          "messages": [
+            "CLAUDE.md: 共通ルール(CORE-RULES)を最新の正本に更新(PTD-063)"
+          ]
+        },
+        {
+          "repo": "supermarket-price-tracker",
+          "first": "11:46",
+          "last": "11:46",
+          "commits": 1,
+          "messages": [
+            "CLAUDE.md: 共通ルール(CORE-RULES)を最新の正本に更新(PTD-063)"
+          ]
+        },
+        {
+          "repo": "gemini-monitor",
+          "first": "11:46",
+          "last": "11:46",
+          "commits": 1,
+          "messages": [
+            "CLAUDE.md: 共通ルール(CORE-RULES)を最新の正本に更新(PTD-063)"
+          ]
+        },
+        {
+          "repo": "ai-research-radar",
+          "first": "11:47",
+          "last": "11:47",
+          "commits": 1,
+          "messages": [
+            "CLAUDE.md: 共通ルール(CORE-RULES)を最新の正本に更新(PTD-063)"
+          ]
+        },
+        {
+          "repo": "study-app",
+          "first": "11:47",
+          "last": "11:47",
+          "commits": 1,
+          "messages": [
+            "CLAUDE.md: 共通ルール(CORE-RULES)を最新の正本に更新(PTD-063)"
+          ]
+        },
+        {
+          "repo": "servicenow-sub-agent",
+          "first": "11:47",
+          "last": "11:47",
+          "commits": 1,
+          "messages": [
+            "CLAUDE.md: 共通ルール(CORE-RULES)を最新の正本に更新(PTD-063)"
+          ]
+        }
+      ],
       "rooms": [],
+      "method": "commits-gap30-pad15",
       "tasks": [
+        {
+          "id": "PTD-063",
+          "title": "CROSS_REPO_PAT失効の修正",
+          "start": "00:48",
+          "end": "11:32",
+          "spans": [],
+          "minutes": 644,
+          "room": "ServiceNow調査結果 相談ルーム(常設)",
+          "timeSource": "conversation",
+          "summary": "ユーザー指示「4つとも加える」「4つとも作る」により、mirai-journal(7cfd006)・ai-lab(15ab630)・daily-maxim(f876a66)・claude-voice-bridge(fa4dcad)にCORE-RULES目印付きのCLAUDE.mdを新規作成し、sync_claude_md.pyのTARGETSに追加(6617a5f)。4つとも目印の間が正本と一致す"
+        },
+        {
+          "id": "DMX-001",
+          "title": "格言通知サイト(daily-maxim): 今日の格言1件+一覧をGitHub Pagesで公開",
+          "start": "00:49",
+          "end": "00:49",
+          "spans": [],
+          "minutes": 0,
+          "room": "格言通知サイト 構想ルーム",
+          "timeSource": "conversation",
+          "summary": "ユーザー指示「連絡して」で、データ作成ルーム(daily-maxim 格言データ作成(動画→格言)引き継ぎ、session_011sXeDkeEw25eoGR56huqts)へ移行先(gurii-gabreh/daily-maximのdata/quotes.json、tmp/daily-maxim/は削除済み、pushはユーザー確認後)をcreate_trigger→fire_trigger(SU"
+        },
+        {
+          "id": "MJ-006",
+          "title": "Claudeでの開発時間(目安)の表示",
+          "start": "10:59",
+          "end": "12:41",
+          "spans": [],
+          "minutes": 102,
+          "room": "ジャーナル専用ルーム(mirai-journal)",
+          "timeSource": "conversation",
+          "summary": "依頼事項(docs/work-log-requirements.md)を改訂し、各タスクのcheckHistoryに日ごとのstart/end/room/timeSourceを書く形に変更(fb47d07)。マネージャールーム向けの依頼文を作成→ユーザー送付→マネージャールームがルール14・room-records 3cに反映(progress-tracker-dashboard 03e41b5)"
+        },
+        {
+          "id": "PTD-188",
+          "title": "ルームごとの使用量(累計)を0時に吸い出してタスク別に割り振る+使用量の変化でルームの更新を判定",
+          "start": "11:06",
+          "end": "12:25",
+          "spans": [],
+          "minutes": 79,
+          "room": "マネージャールーム(2026-12-11〜)",
+          "timeSource": "conversation",
+          "summary": "クレジット記録の現状調査、使用量の吸い出し方式と更新判定の仕様をユーザーと決定、テストを予約。"
+        },
+        {
+          "id": "PTD-187",
+          "title": "各タスクの開始・終了時刻をcheckHistoryに記録する手順を基本ルールに入れ全ルームへ配布",
+          "start": "11:19",
+          "end": "11:41",
+          "spans": [],
+          "minutes": 22,
+          "room": "マネージャールーム(2026-12-11〜)",
+          "timeSource": "conversation",
+          "summary": "ルール14・スキル3c・0時の処理に反映し、12ルームへ通知(03e41b5)。"
+        },
+        {
+          "id": "PTD-063",
+          "title": "CROSS_REPO_PAT失効の修正",
+          "start": "11:32",
+          "end": "11:42",
+          "spans": [],
+          "minutes": 10,
+          "room": "マネージャールーム(2026-12-11〜)",
+          "timeSource": "conversation",
+          "summary": "マネージャールーム: ユーザーの依頼を受け作業ルーム(session_011sXeDpFmwDUTBBw2steJZt)を作成・依頼(起動は上限で保留)、0時の処理に9d(ルール変更時の割り振り)を追加、ユーザー決定(自動コピーは残す・「自動同期」記述は書き直す)を記録。"
+        },
+        {
+          "id": "PTD-136",
+          "title": "キュレーション時の⭐おすすめ印(AI最新情報に読み取り専用の⭐列)",
+          "start": "11:33",
+          "end": "11:35",
+          "spans": [],
+          "minutes": 2,
+          "room": "ServiceNow調査結果 相談ルーム(常設)",
+          "timeSource": "conversation",
+          "summary": "ユーザーが完了を了承(「失敗談と⭐列は完了にして」)。"
+        },
+        {
+          "id": "PTD-183",
+          "title": "ルール18追記: 調べられないサイトはCodexへ依頼する",
+          "start": "11:33",
+          "end": "11:35",
+          "spans": [],
+          "minutes": 2,
+          "room": "ServiceNow調査結果 相談ルーム(常設)",
+          "timeSource": "conversation",
+          "summary": "ユーザー判断「おすすめ通りで」=CLAUDE.md最新化(PTD-063)で全リポジトリに届いたら完了。同日PTD-063で11リポジトリが最新化され、今夜の記録でルール18が全リポジトリのCLAUDE.mdに入っていることを確認したため、了承済みの条件を満たしたものとして完了にした(事後報告)。"
+        },
+        {
+          "id": "PTD-184",
+          "title": "他人の失敗談(カテゴリ11)をAIの実装前確認に生かす",
+          "start": "11:33",
+          "end": "11:35",
+          "spans": [],
+          "minutes": 2,
+          "room": "ServiceNow調査結果 相談ルーム(常設)",
+          "timeSource": "conversation",
+          "summary": "ユーザーが完了を了承(「失敗談と⭐列は完了にして」)。"
+        },
+        {
+          "id": "PTD-185",
+          "title": "ルーム一覧(roomRegistry)と「作業した日だけ今夜の記録を予約する」方式",
+          "start": "11:33",
+          "end": "11:35",
+          "spans": [],
+          "minutes": 2,
+          "room": "ServiceNow調査結果 相談ルーム(常設)",
+          "timeSource": "conversation",
+          "summary": "ユーザー判断「おすすめ通りで」=マネージャー日次ログへの9c追加と、CLAUDE.md最新化の後に完了。今夜確認したところ、日次ログの指示文に9c(記録漏れ確認)が入っていて(12/31にユーザーが了承、01/01に7a・9dも追加)、11リポジトリのCLAUDE.mdにも新しいルール14が入っていたため、条件を満たしたものとして完了にした(事後報告)。"
+        },
         {
           "id": "PTD-063",
           "title": "CROSS_REPO_PAT失効の修正",
           "start": "11:44",
           "end": "12:27",
+          "spans": [],
+          "minutes": 43,
           "room": "CLAUDE.md一括最新化 作業ルーム(PTD-063)",
           "timeSource": "conversation",
           "summary": "マネージャールームの依頼(ユーザー確認済み)で、CLAUDE.mdのCORE-RULES目印の間を正本data/claude-core-rules.md(03e41b5)に手動でそろえた。更新: kizashi(bd66cbf)・supermarket-price-tracker(ae42efd)・gemini-monitor(707d746)・ai-research-radar(04aebe6)"
@@ -3622,12 +4045,35 @@
           "title": "過去事例照合フェーズの導入(検索スクリプト・索引・開発仕様書タブ・ルール23・スキル)",
           "start": "11:44",
           "end": "11:47",
+          "spans": [],
+          "minutes": 3,
           "room": "開発仕様書・課題管理表 後埋めルーム",
           "timeSource": "conversation",
           "summary": "ユーザー指示「教訓まとめに進んで」でCL-092〜096を追加・tech-stack-catalog更新(bfafe74)。past_cases.py --keyword 再デプロイでCL-092が出ることを確認。ダッシュボードの②〜⑦・課題管理表は変化なし。ページエラー1件はTask-WBSの埋め込みページ(gurii-gabreh.github.io/Task-WBS のfmtShort)由来"
         }
       ],
-      "recordedMinutes": 43
+      "recordedMinutes": 713
+    },
+    "2027-01-02": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "tasks": [
+        {
+          "id": "PTD-188",
+          "title": "ルームごとの使用量(累計)を0時に吸い出してタスク別に割り振る+使用量の変化でルームの更新を判定",
+          "start": "01:05",
+          "end": "01:08",
+          "spans": [],
+          "minutes": 3,
+          "room": "マネージャールーム(2026-12-11〜)",
+          "timeSource": "conversation",
+          "summary": "ユーザーがマネージャールームの使用量の大きさを指摘し、「クレジット計算のほうだけ削除」と指示。1/2 02:13のテスト予約(trig_01EUDnz37ndMZ4jAy7ihRWAG)を削除し中止。0時の処理への9e追加は未実施のため変更なし。開始・終了時刻の記録(PTD-187)・9c・各ルームの今夜の記録予約は継続。"
+        }
+      ],
+      "recordedMinutes": 3
     }
   }
 }

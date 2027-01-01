@@ -11,14 +11,14 @@
 計算のしかた(2026-12-31 ユーザー承認の案):
   - 対象: gurii-gabreh のリポジトリへの、Claude が作ったコミット(author-email: noreply@anthropic.com)と
     本人名義のコミット。サイトの画面からの保存「(画面から)」・bot・毎晩の定期処理の記録コミットは除く。
-  - 保存と保存の間が GAP_MIN 分以内なら続けて作業していたとみなし、1つのかたまりにする。
+  - 保存と保存の間が GAP_MIN 分未満なら続けて作業していたとみなし、1つのかたまりにする。
   - 最初の保存より前の作業時間は取れないので、かたまりごとに PAD_MIN 分を足す。
   - あくまで目安(保存しなかった調べもの・相談だけの時間は入らない)。
 必要なもの: gh CLI(認証済み)。
 """
 import argparse, datetime as dt, json, subprocess, sys, time, os
 
-GAP_MIN = 60
+GAP_MIN = 30  # 2027-01-02 60→30(ユーザー指示「30分以上で除外」)
 PAD_MIN = 15
 OWNER = "gurii-gabreh"
 JST = dt.timezone(dt.timedelta(hours=9))
@@ -71,7 +71,7 @@ def summarize(commits):
         return {"commitCount": 0, "estimatedMinutes": 0, "sessions": [], "repos": []}
     blocks, cur = [], [commits[0]]
     for c in commits[1:]:
-        if (c["t"] - cur[-1]["t"]).total_seconds() <= GAP_MIN * 60:
+        if (c["t"] - cur[-1]["t"]).total_seconds() < GAP_MIN * 60:
             cur.append(c)
         else:
             blocks.append(cur); cur = [c]
@@ -127,16 +127,27 @@ def extract_tasks(path):
             a, b = hm(c.get("start")), hm(c.get("end"))
             if a is None or b is None or b < a or not c.get("date"):
                 continue
+            # 実際に対応していた時間帯(spans、30分以上空いた時間は除外。2027-01-02追加)。無ければstart〜end
+            spans = []
+            for sp in c.get("spans") or []:
+                sa, sb = hm((sp or {}).get("start")), hm((sp or {}).get("end"))
+                if sa is not None and sb is not None and sb >= sa:
+                    spans.append({"start": sp["start"], "end": sp["end"]})
+            mins = sum(hm(sp["end"]) - hm(sp["start"]) for sp in spans) if spans else b - a
             by_day.setdefault(c["date"], []).append({
                 "id": x.get("id"), "title": x.get("title") or x.get("task") or "",
-                "start": c["start"], "end": c["end"], "room": c.get("room", ""),
-                "timeSource": c.get("timeSource", ""), "summary": (c.get("summary") or "")[:200]})
+                "start": c["start"], "end": c["end"], "spans": spans, "minutes": mins,
+                "room": c.get("room", ""), "timeSource": c.get("timeSource", ""),
+                "summary": (c.get("summary") or "")[:200]})
     out = {}
     for d, items in by_day.items():
         items.sort(key=lambda i: (hm(i["start"]), i["id"] or ""))
         # 時間帯が重なる部分を二重に数えない合計
         total, cur = 0, None
-        for a, b in sorted((hm(i["start"]), hm(i["end"])) for i in items):
+        ranges = []
+        for i in items:
+            ranges += [(hm(sp["start"]), hm(sp["end"])) for sp in i["spans"]] or [(hm(i["start"]), hm(i["end"]))]
+        for a, b in sorted(ranges):
             if cur and a <= cur[1]:
                 cur[1] = max(cur[1], b)
             else:
@@ -167,10 +178,10 @@ def main():
     rooms = json.load(open(a.rooms, encoding="utf-8")) if a.rooms else None
     data = load()
     data["description"] = ("Claudeでの開発時間の目安(2026-12-31新設)。scripts/dev_log.pyがGitHubの保存記録(コミット)から計算し、"
-                           "毎晩0時のマネージャールーム日次ログが前日分を追記する。保存と保存の間が%d分以内なら続けて作業していたとみなし、"
+                           "毎晩0時のマネージャールーム日次ログが前日分を追記する。保存と保存の間が%d分未満なら続けて作業していたとみなし、"
                            "かたまりごとに%d分を足す。サイトの画面からの保存・bot・毎晩の記録コミットは除く。roomsはその日に更新があったルーム"
                            "(list_sessionsのルーム名・一行要約・最終更新時刻。最終更新時刻は終了時刻の目安)。保存しなかった作業は入らないため、あくまで目安。"
-                           "tasks/recordedMinutesは、progress-tracker-dashboardのtasks.jsonの各タスクのcheckHistoryに書かれた実際の開始・終了時刻(各ルームの今夜の記録、2027-01-01〜)を抜き出したもの(recordedMinutesは重なりを二重に数えない合計)。"
+                           "tasks/recordedMinutesは、progress-tracker-dashboardのtasks.jsonの各タスクのcheckHistoryに書かれた実際の開始・終了時刻(各ルームの今夜の記録、2027-01-01〜)を抜き出したもの(各タスクのspans=30分以上空いた時間を除いた時間帯があればそれを使い、recordedMinutesは重なりを二重に数えない合計)。"
                            % (GAP_MIN, PAD_MIN))
     for d in days:
         key = d.isoformat()

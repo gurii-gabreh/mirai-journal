@@ -196,8 +196,8 @@
       // 各タスクの実際の開始・終了時刻(tasks.jsonの各ルームの今夜の記録から抜き出したもの。2027-01-01追加)
       const rec = (v.tasks || []).length ? `<div class="dev-block">
         <div class="journal-entry-label">⏱️ Claudeでの作業(記録)</div>
-        <div class="dev-total">${fmtMin(v.recordedMinutes || 0)} <span class="dev-note">タスク${v.tasks.length}件(重なる時間は1回だけ数えています)</span></div>
-        <ul class="dev-rooms">${v.tasks.map(t => `<li><b>${esc(t.start)}〜${esc(t.end)}</b> ${esc(t.id || '')} ${esc(t.title || '')}${t.room ? `<br><span class="dev-note">${esc(t.room)}${t.timeSource === 'commits' ? '(保存記録の時刻)' : ''}</span>` : ''}${t.summary ? `<br><span class="dev-note">${esc(t.summary)}</span>` : ''}</li>`).join('')}</ul>
+        <div class="dev-total">${fmtMin(v.recordedMinutes || 0)} <span class="dev-note">タスク${v.tasks.length}件(30分以上空いた時間は除き、重なる時間は1回だけ数えています)</span></div>
+        <ul class="dev-rooms">${v.tasks.map(t => `<li><b>${(t.spans || []).length ? t.spans.map(sp => `${esc(sp.start)}〜${esc(sp.end)}`).join('、') : `${esc(t.start)}〜${esc(t.end)}`}</b>${t.minutes != null ? `(${fmtMin(t.minutes)})` : ''} ${esc(t.id || '')} ${esc(t.title || '')}${t.room ? `<br><span class="dev-note">${esc(t.room)}${t.timeSource === 'commits' ? '(保存記録の時刻)' : ''}</span>` : ''}${t.summary ? `<br><span class="dev-note">${esc(t.summary)}</span>` : ''}</li>`).join('')}</ul>
       </div>` : '';
       if (!v.commitCount && !(v.rooms || []).length) {
         if (rec) return rec;
