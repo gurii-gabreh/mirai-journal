@@ -1,0 +1,61 @@
+# Claudeでの開発時間の目安(data/dev-log.json)を毎日更新する(2027-01-01追加、ユーザー指示「GitHubで毎日更新」「両方とも作る」)
+# - 毎日0:37(日本時間)に、直近3日分をGitHubの保存記録から計算し直す(夜遅くの保存を取りこぼさないため)
+# - 各タスクの実際の開始・終了時刻はprogress-tracker-dashboardのtasks.json(各ルームの今夜の記録)が正本。これはその予備の目安
+# - 公開リポジトリの標準ランナーは無料(GitHub公式: Actions billing)。60日間更新が無いと定期実行は自動で止まる
+# - 過去の教訓: 定期実行は既定ブランチ(main)でしか動かない(ISS-182/221)。新規ファイルの差分はgit add後に見る(CL-016)
+name: dev-log daily
+
+on:
+  schedule:
+    - cron: '37 0 * * *'
+      timezone: "Asia/Tokyo"
+  workflow_dispatch:
+    inputs:
+      from:
+        description: '開始日(YYYY-MM-DD、JST)。空なら3日前'
+        required: false
+      to:
+        description: '終了日(YYYY-MM-DD、JST)。空なら昨日'
+        required: false
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dev-log.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dev-log
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 期間を決める
+        id: range
+        run: |
+          FROM="${{ github.event.inputs.from }}"
+          TO="${{ github.event.inputs.to }}"
+          [ -z "$TO" ] && TO=$(TZ=Asia/Tokyo date -d 'yesterday' +%F)
+          if [ -z "$FROM" ]; then
+            if [ "${{ github.event_name }}" = "push" ]; then FROM=2026-12-31; else FROM=$(TZ=Asia/Tokyo date -d '3 days ago' +%F); fi
+          fi
+          echo "from=$FROM" >> "$GITHUB_OUTPUT"; echo "to=$TO" >> "$GITHUB_OUTPUT"
+          echo "対象: $FROM 〜 $TO"
+      - name: 計算する
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/dev_log.py --from "${{ steps.range.outputs.from }}" --to "${{ steps.range.outputs.to }}"
+      - name: 保存する
+        run: |
+          python3 -c "import json;json.load(open('data/dev-log.json'))"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/dev-log.json
+          if git diff --cached --quiet; then echo "変化なし"; exit 0; fi
+          git commit -m "開発時間の記録(日次ログ ${{ steps.range.outputs.from }}〜${{ steps.range.outputs.to }}分、GitHub Actions)"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase; done
+          exit 1
