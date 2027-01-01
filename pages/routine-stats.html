@@ -26,7 +26,14 @@
     .day-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: default; }
     .day-bar { width: 70%; max-width: 28px; background: var(--accent-blue); border-radius: 4px 4px 0 0; }
     .day-bar.zero { background: transparent; }
-    .day-bar.est { opacity: .45; }
+    .dev-col { flex-direction: row; align-items: flex-end; justify-content: center; gap: 2px; }
+    .dev-bar { flex: 1; max-width: 12px; border-radius: 4px 4px 0 0; }
+    .dev-bar.rec { background: #2563eb; }
+    .dev-bar.est { background: #d97706; }
+    .dev-bar.zero, .dev-col.future .dev-bar { background: transparent; }
+    .dev-key { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; white-space: nowrap; }
+    .dev-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+    .dev-sw.rec { background: #2563eb; } .dev-sw.est { background: #d97706; }
     .dev-total { font-size: 20px; font-weight: 700; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
     .dev-total small { font-size: 12px; font-weight: 400; color: var(--text-secondary); }
     .day-col.future .day-bar { background: transparent; }
