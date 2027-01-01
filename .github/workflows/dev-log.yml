@@ -1,6 +1,6 @@
 # Claudeでの開発時間の目安(data/dev-log.json)を毎日更新する(2027-01-01追加、ユーザー指示「GitHubで毎日更新」「両方とも作る」)
 # - 毎日0:37(日本時間)に、直近3日分をGitHubの保存記録から計算し直す(夜遅くの保存を取りこぼさないため)
-# - 各タスクの実際の開始・終了時刻はprogress-tracker-dashboardのtasks.json(各ルームの今夜の記録)が正本。これはその予備の目安
+# - 各タスクの実際の開始・終了時刻はprogress-tracker-dashboardのtasks.json(各ルームの今夜の記録)が正本。毎回そこから抜き出してdev-log.jsonの各日のtasksに入れる(画面は小さいdev-log.jsonだけを読む)。保存記録からの計算はその予備の目安
 # - 公開リポジトリの標準ランナーは無料(GitHub公式: Actions billing)。60日間更新が無いと定期実行は自動で止まる
 # - 過去の教訓: 定期実行は既定ブランチ(main)でしか動かない(ISS-182/221)。新規ファイルの差分はgit add後に見る(CL-016)
 name: dev-log daily
@@ -21,6 +21,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/dev-log.yml'
+      - 'scripts/dev_log.py'
 
 permissions:
   contents: write
@@ -48,7 +49,10 @@ jobs:
       - name: 計算する
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/dev_log.py --from "${{ steps.range.outputs.from }}" --to "${{ steps.range.outputs.to }}"
+        run: |
+          # 各タスクの実際の開始・終了時刻(tasks.jsonのcheckHistoryのstart/end)も抜き出す(2027-01-01追加、ユーザー指示「抜き出す形で作る」)
+          curl -sSfL -o "$RUNNER_TEMP/tasks.json" https://raw.githubusercontent.com/gurii-gabreh/progress-tracker-dashboard/main/data/tasks.json
+          python3 scripts/dev_log.py --from "${{ steps.range.outputs.from }}" --to "${{ steps.range.outputs.to }}" --tasks "$RUNNER_TEMP/tasks.json"
       - name: 保存する
         run: |
           python3 -c "import json;json.load(open('data/dev-log.json'))"

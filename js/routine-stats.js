@@ -85,33 +85,39 @@ function render() {
 
   // 表
   document.getElementById("dataTable").innerHTML =
-    `<thead><tr><th>日付</th>${items.map((n) => `<th>${esc(n)}</th>`).join("")}<th>合計</th><th>開発(目安)</th></tr></thead><tbody>` +
+    `<thead><tr><th>日付</th>${items.map((n) => `<th>${esc(n)}</th>`).join("")}<th>合計</th><th>開発時間</th></tr></thead><tbody>` +
     counted.map((d) => { const day = Routine.dayOf(d); const c = items.filter((n) => day[n]).length; const v = DEV.days[d];
-      return `<tr><td>${fmt(d)}</td>${items.map((n) => `<td>${day[n] ? "○" : "×"}</td>`).join("")}<td>${c}/${items.length}</td><td>${v ? fmtMin(v.estimatedMinutes || 0) : "—"}</td></tr>`; }).join("") +
+      return `<tr><td>${fmt(d)}</td>${items.map((n) => `<td>${day[n] ? "○" : "×"}</td>`).join("")}<td>${c}/${items.length}</td><td>${v ? fmtMin(devMin(v)) + (isRec(v) ? "(記録)" : "(目安)") : "—"}</td></tr>`; }).join("") +
     `</tbody>`;
 }
 
 // ③ Claudeでの開発時間(目安)。data/dev-log.json(2026-12-31追加。GitHubの保存記録から毎晩計算)
 let DEV = { days: {} };
+const isRec = (v) => !!(v && (v.tasks || []).length);
+const devMin = (v) => (!v ? 0 : isRec(v) ? v.recordedMinutes || 0 : v.estimatedMinutes || 0);
 const fmtMin = (m) => (m >= 60 ? `${Math.floor(m / 60)}時間${m % 60 ? (m % 60) + "分" : ""}` : `${m}分`);
 async function loadDev() {
   try { const r = await fetch("../data/dev-log.json", { cache: "no-store" }); if (r.ok) DEV = await r.json(); } catch (e) { /* 無くても他は表示 */ }
   if (!DEV.days) DEV.days = {};
 }
 function renderDev(days, today, step) {
-  const mins = days.map((d) => (DEV.days[d] ? DEV.days[d].estimatedMinutes || 0 : 0));
+  // その日の値: 各タスクの開始・終了時刻の記録があれば「記録」、無ければ保存記録からの「目安」(2027-01-01追加)
+  const mins = days.map((d) => devMin(DEV.days[d]));
   const total = mins.reduce((a, b) => a + b, 0);
   const workDays = mins.filter((m) => m > 0).length;
-  document.getElementById("devTotal").innerHTML = `${esc(fmtMin(total))} <small>(開発した日 ${workDays}日)</small>`;
+  const recDays = days.filter((d, i) => mins[i] > 0 && isRec(DEV.days[d])).length;
+  document.getElementById("devTotal").innerHTML = `${esc(fmtMin(total))} <small>(開発した日 ${workDays}日: 記録${recDays}日・目安${workDays - recDays}日)</small>`;
   const max = Math.max(...mins, 60);
   document.getElementById("devChart").innerHTML = days.map((d, i) => {
     const v = DEV.days[d], future = d > today, m = mins[i];
-    const repos = v && v.repos ? v.repos.map((r) => `${r.repo} ${r.first}〜${r.last}`).join("\n") : "";
-    const tip = `${fmt(d)}\n${future ? "これから" : v ? `${fmtMin(m)}(保存${v.commitCount}回)` + (repos ? "\n" + repos : "") : "記録なし"}`;
-    return `<div class="day-col${future ? " future" : ""}" data-tip="${esc(tip)}" tabindex="0" aria-label="${esc(tip.replace(/\n/g, " "))}"><div class="day-bar${m ? "" : " zero"}" style="height:${Math.round((m / max) * 100)}%"></div></div>`;
+    const rec = isRec(v);
+    const lines = rec ? v.tasks.map((t) => `${t.start}〜${t.end} ${t.id || ""} ${t.title || ""}`).join("\n")
+      : v && v.repos ? v.repos.map((r) => `${r.repo} ${r.first}〜${r.last}`).join("\n") : "";
+    const tip = `${fmt(d)}\n${future ? "これから" : v ? `${fmtMin(m)}` + (rec ? "(記録)" : `(目安・保存${v.commitCount}回)`) + (lines ? "\n" + lines : "") : "記録なし"}`;
+    return `<div class="day-col${future ? " future" : ""}" data-tip="${esc(tip)}" tabindex="0" aria-label="${esc(tip.replace(/\n/g, " "))}"><div class="day-bar${m ? "" : " zero"}${rec ? "" : " est"}" style="height:${Math.round((m / max) * 100)}%"></div></div>`;
   }).join("");
   document.getElementById("devAxis").innerHTML = document.getElementById("dayAxis").innerHTML;
-  document.getElementById("devNote").textContent = `棒の高さ=その日の開発時間(一番長い日=${fmtMin(max)})。GitHubへの保存時刻から計算した目安です(保存と保存の間が60分以内なら続けて作業、かたまりごとに15分を足す)。保存しなかった調べもの・相談の時間は入りません。`;
+  document.getElementById("devNote").textContent = `棒の高さ=その日の開発時間(一番長い日=${fmtMin(max)})。濃い棒=各タスクの開始・終了時刻の記録(重なる時間は1回だけ数える)、薄い棒=GitHubへの保存時刻から計算した目安(保存と保存の間が60分以内なら続けて作業、かたまりごとに15分を足す。保存しなかった調べもの・相談の時間は入らない)。`;
 }
 
 function initTip() {

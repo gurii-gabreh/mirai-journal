@@ -26,6 +26,7 @@
     .day-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: default; }
     .day-bar { width: 70%; max-width: 28px; background: var(--accent-blue); border-radius: 4px 4px 0 0; }
     .day-bar.zero { background: transparent; }
+    .day-bar.est { opacity: .45; }
     .dev-total { font-size: 20px; font-weight: 700; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
     .dev-total small { font-size: 12px; font-weight: 400; color: var(--text-secondary); }
     .day-col.future .day-bar { background: transparent; }
@@ -100,7 +101,7 @@
 
         <!-- Claudeでの開発時間(目安)。2026-12-31追加。data/dev-log.json(GitHubの保存記録から毎晩計算) -->
         <div class="card" style="margin-bottom:1rem;">
-          <div class="card-header"><h2><i class="ti ti-code"></i>Claudeでの開発時間(目安)</h2></div>
+          <div class="card-header"><h2><i class="ti ti-code"></i>Claudeでの開発時間</h2></div>
           <div class="dev-total" id="devTotal"></div>
           <div class="day-chart" id="devChart" aria-label="日ごとの開発時間のグラフ"></div>
           <div class="day-axis" id="devAxis"></div>

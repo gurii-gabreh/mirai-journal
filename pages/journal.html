@@ -193,7 +193,14 @@
     function devHtml(iso) {
       const v = (devLog.days || {})[iso];
       if (!v) return '';
+      // 各タスクの実際の開始・終了時刻(tasks.jsonの各ルームの今夜の記録から抜き出したもの。2027-01-01追加)
+      const rec = (v.tasks || []).length ? `<div class="dev-block">
+        <div class="journal-entry-label">⏱️ Claudeでの作業(記録)</div>
+        <div class="dev-total">${fmtMin(v.recordedMinutes || 0)} <span class="dev-note">タスク${v.tasks.length}件(重なる時間は1回だけ数えています)</span></div>
+        <ul class="dev-rooms">${v.tasks.map(t => `<li><b>${esc(t.start)}〜${esc(t.end)}</b> ${esc(t.id || '')} ${esc(t.title || '')}${t.room ? `<br><span class="dev-note">${esc(t.room)}${t.timeSource === 'commits' ? '(保存記録の時刻)' : ''}</span>` : ''}${t.summary ? `<br><span class="dev-note">${esc(t.summary)}</span>` : ''}</li>`).join('')}</ul>
+      </div>` : '';
       if (!v.commitCount && !(v.rooms || []).length) {
+        if (rec) return rec;
         return `<div class="dev-block"><div class="journal-entry-label">💻 Claudeでの開発(目安)</div><div class="dev-note">この日の保存記録はありません</div></div>`;
       }
       const sessions = (v.sessions || []).map(s => `${esc(s.start)}〜${esc(s.end)}`).join('、');
@@ -202,7 +209,7 @@
           <ul>${(r.messages || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul></details>`).join('');
       const rooms = (v.rooms || []).length ? `<div class="dev-sub">更新があったルーム</div><ul class="dev-rooms">${v.rooms.map(r =>
         `<li><b>${esc(r.title || '')}</b>${r.lastUpdatedAt ? `(最終 ${esc(new Date(r.lastUpdatedAt).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' }))})` : ''}${r.summary ? `<br><span class="dev-note">${esc(r.summary)}</span>` : ''}</li>`).join('')}</ul>` : '';
-      return `<div class="dev-block">
+      return rec + `<div class="dev-block">
         <div class="journal-entry-label">💻 Claudeでの開発(目安)</div>
         <div class="dev-total">${fmtMin(v.estimatedMinutes || 0)} <span class="dev-note">保存${v.commitCount}回${sessions ? ' / ' + sessions : ''}</span></div>
         ${repos}${rooms}
