@@ -1,6 +1,6 @@
 {
-  "description": "Claudeでの開発時間の目安(2026-12-31新設)。scripts/dev_log.pyがGitHubの保存記録(コミット)から計算し、毎晩0時のマネージャールーム日次ログが前日分を追記する。保存と保存の間が60分以内なら続けて作業していたとみなし、かたまりごとに15分を足す。サイトの画面からの保存・bot・毎晩の記録コミットは除く。roomsはその日に更新があったルーム(list_sessionsのルーム名・一行要約・最終更新時刻。最終更新時刻は終了時刻の目安)。保存しなかった作業は入らないため、あくまで目安。",
-  "updatedAt": "2027-01-01T02:51:11+00:00",
+  "description": "Claudeでの開発時間の目安(2026-12-31新設)。scripts/dev_log.pyがGitHubの保存記録(コミット)から計算し、毎晩0時のマネージャールーム日次ログが前日分を追記する。保存と保存の間が60分以内なら続けて作業していたとみなし、かたまりごとに15分を足す。サイトの画面からの保存・bot・毎晩の記録コミットは除く。roomsはその日に更新があったルーム(list_sessionsのルーム名・一行要約・最終更新時刻。最終更新時刻は終了時刻の目安)。保存しなかった作業は入らないため、あくまで目安。tasks/recordedMinutesは、progress-tracker-dashboardのtasks.jsonの各タスクのcheckHistoryに書かれた実際の開始・終了時刻(各ルームの今夜の記録、2027-01-01〜)を抜き出したもの(recordedMinutesは重なりを二重に数えない合計)。",
+  "updatedAt": "2027-01-01T03:30:27+00:00",
   "days": {
     "2026-10-04": {
       "commitCount": 20,
@@ -3587,7 +3587,47 @@
         }
       ],
       "rooms": [],
-      "method": "commits-gap60-pad15"
+      "method": "commits-gap60-pad15",
+      "tasks": [
+        {
+          "id": "PTD-178",
+          "title": "設計書レビューチェックシート(60項目)とナレッジ3件を追加",
+          "start": "20:46",
+          "end": "22:00",
+          "room": "SN Check & Knowledge 構想ルーム",
+          "timeSource": "conversation",
+          "summary": "ユーザー依頼「PTD-178って、GASを確認して」「直接みてほしい」。Google Driveコネクタで(読み取りのみ)GASプロジェクト「SN Check & Knowledge 保存」を確認し、保存コードが12/28時点の旧版(templatePathOf_なし・template.json固定)で、再デプロイ未実施と判明。コピー元(raw)と貼り付け先(GAS編集画面)のURLを案内。写真6"
+        }
+      ],
+      "recordedMinutes": 74
+    },
+    "2027-01-01": {
+      "commitCount": 0,
+      "estimatedMinutes": 0,
+      "sessions": [],
+      "repos": [],
+      "rooms": [],
+      "tasks": [
+        {
+          "id": "PTD-063",
+          "title": "CROSS_REPO_PAT失効の修正",
+          "start": "11:44",
+          "end": "12:27",
+          "room": "CLAUDE.md一括最新化 作業ルーム(PTD-063)",
+          "timeSource": "conversation",
+          "summary": "マネージャールームの依頼(ユーザー確認済み)で、CLAUDE.mdのCORE-RULES目印の間を正本data/claude-core-rules.md(03e41b5)に手動でそろえた。更新: kizashi(bd66cbf)・supermarket-price-tracker(ae42efd)・gemini-monitor(707d746)・ai-research-radar(04aebe6)"
+        },
+        {
+          "id": "PTD-182",
+          "title": "過去事例照合フェーズの導入(検索スクリプト・索引・開発仕様書タブ・ルール23・スキル)",
+          "start": "11:44",
+          "end": "11:47",
+          "room": "開発仕様書・課題管理表 後埋めルーム",
+          "timeSource": "conversation",
+          "summary": "ユーザー指示「教訓まとめに進んで」でCL-092〜096を追加・tech-stack-catalog更新(bfafe74)。past_cases.py --keyword 再デプロイでCL-092が出ることを確認。ダッシュボードの②〜⑦・課題管理表は変化なし。ページエラー1件はTask-WBSの埋め込みページ(gurii-gabreh.github.io/Task-WBS のfmtShort)由来"
+        }
+      ],
+      "recordedMinutes": 43
     }
   }
 }
